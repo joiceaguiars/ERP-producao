@@ -110,6 +110,18 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
 .big small{font:500 18px "Instrument Sans",sans-serif;opacity:.85}
 .kv{display:grid;grid-template-columns:auto auto;gap:4px 14px;margin-top:14px;font-size:14px;justify-content:start}
 .kv span{opacity:.82}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.face{font-size:44px;line-height:1}
+.dsub{font-size:14px;opacity:.9;margin-top:6px}
+.dobras{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.dob{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;background:rgba(255,255,255,.14);border-radius:10px;padding:8px 12px}
+.dob .e{font-size:26px;grid-row:1/3}
+.dob b{font-size:15px}
+.dob span{font-size:13px;opacity:.9}
+.dob .v{grid-column:3;grid-row:1/3;text-align:right;font-weight:600;white-space:nowrap}
+.dob b{grid-column:2;grid-row:1}
+.dob .st{grid-column:2;grid-row:2}
+.dleg{font-size:12px;opacity:.85;margin-top:12px}
 .meter{height:8px;border-radius:9px;background:rgba(255,255,255,.22);margin-top:14px;overflow:hidden}
 .meter i{display:block;height:100%;background:#fff;border-radius:9px}
 .fig{position:relative;min-height:190px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -129,14 +141,16 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
 <div class="row3">
   <div class="card dark c-rust">
     <div class="chead"><h3>Produção do dia</h3><span class="pill" id="dLbl"></span></div>
-    <div class="big num" id="dTot">0 <small>m</small></div>
+    <div class="dtop"><div class="big num" id="dTot">0 <small>m</small></div><div class="face" id="dFace"></div></div>
+    <div class="dsub" id="dSub"></div>
     <div class="meter"><i id="dBar" style="width:0"></i></div>
-    <div class="kv"><span>Meta do dia</span><b class="num" id="dMeta"></b><span>Equipes que bateram</span><b class="num" id="dHit"></b></div>
+    <div id="dObras" class="dobras"></div>
+    <div class="dleg">😕 abaixo da meta · 👍 dentro da meta · 🚀 superou a meta · ⏳ sem lançamento</div>
   </div>
   <div class="card dark c-green">
-    <div class="chead"><h3 id="mTitle">Acumulado do mês</h3><span class="pill num" id="mPct"></span></div>
+    <div class="chead"><h3 id="mTitle">Visão geral do mês</h3><span class="pill num" id="mPct"></span></div>
     <div class="fig" id="mFig"><svg id="mSvg"></svg></div>
-    <div class="kv"><span>Produzido</span><b class="num" id="mTot"></b><span>Meta do mês</span><b class="num" id="mMeta"></b></div>
+    <div class="kv"><span>Meta prevista do mês</span><b class="num" id="mMeta"></b><span>Produzido até agora</span><b class="num" id="mTot"></b><span>Previsto até o dia</span><b class="num" id="mPrev"></b><span>Situação</span><b class="num" id="mSaldo"></b></div>
   </div>
   <div class="card cal-card">
     <div class="chead"><h3 id="calT">Calendário</h3></div>
@@ -373,7 +387,7 @@ function drawChart(){
   s.innerHTML=`<line x1="${l}" x2="${r}" y1="${b}" y2="${b}" stroke="rgba(255,255,255,.35)"/>`+
    `<polyline points="${g}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="4 4"/>`+
    (area?`<path d="${area}" fill="rgba(255,255,255,.16)"/><polyline points="${p}" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="${x(li)}" cy="${y(last)}" r="4" fill="#fff"/>`:'')+
-   `<text x="${r}" y="${y(mrun)-6}" text-anchor="end" font-size="12" fill="rgba(255,255,255,.8)">meta ${fmt(mrun)} m</text>`+ticks;
+   `<text x="${r}" y="${y(mrun)-6}" text-anchor="end" font-size="12" fill="rgba(255,255,255,.8)">meta prevista ${fmt(mrun)} m</text>`+ticks;
 }
 const ro=new ResizeObserver(drawChart);ro.observe($('mFig'));
 
@@ -381,14 +395,19 @@ function renderPainel(){
   const d=parse(dia),m=mk(dia),eqs=allEq();
   const h=today.getHours();$('greet').innerHTML=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+', <i>equipe ERP</i>';
   $('greetSub').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(isWork(d)?'':' · dia sem expediente previsto');
-  const tot=eqs.reduce((a,e)=>a+P(e.id,dia),0),meta=isWork(d)?eqs.reduce((a,e)=>a+Number(e.meta||0),0):0;
+  const st=(v,mt)=>{if(!v)return['⏳','sem lançamento'];if(!mt)return['👍','sem meta no dia'];const p=v/mt;return p<1?['😕','abaixo da meta']:p<=1.1?['👍','dentro da meta']:['🚀','superou a meta']};
+  const work0=isWork(d),tot=eqs.reduce((a,e)=>a+P(e.id,dia),0),meta=work0?eqs.reduce((a,e)=>a+Number(e.meta||0),0):0;
   $('dLbl').textContent=d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
-  $('dTot').innerHTML=fmt(tot)+' <small>m</small>';$('dMeta').textContent=fmt(meta)+' m';
+  const gs=st(tot,meta);$('dTot').innerHTML=fmt(tot)+' <small>m</small>';$('dFace').textContent=gs[0];$('dFace').title=gs[1];
+  $('dSub').textContent='Meta do dia '+fmt(meta)+' m · '+gs[1];
   $('dBar').style.width=Math.min(100,meta?tot/meta*100:0)+'%';
-  $('dHit').textContent=eqs.filter(e=>P(e.id,dia)>=Number(e.meta)&&P(e.id,dia)>0).length+' de '+eqs.length;
-  const mt=eqs.reduce((a,e)=>a+acum(e.id,m),0),mm=eqs.reduce((a,e)=>a+Number(e.meta||0),0)*work(m);
-  $('mTitle').textContent='Acumulado de '+d.toLocaleDateString('pt-BR',{month:'long'});
-  $('mTot').textContent=fmt(mt)+' m';$('mMeta').textContent=fmt(mm)+' m ('+work(m)+' dias)';$('mPct').textContent=(mm?Math.round(mt/mm*100):0)+'% da meta';
+  $('dObras').innerHTML=S.obras.map(o=>{const v=o.equipes.reduce((a,e)=>a+P(e.id,dia),0),mt=work0?o.equipes.reduce((a,e)=>a+Number(e.meta||0),0):0,x=st(v,mt);
+    return `<div class="dob"><span class="e" role="img" aria-label="${x[1]}">${x[0]}</span><b>${esc(o.nome)}</b><span class="v num">${fmt(v)} / ${fmt(mt)} m</span><span class="st">${x[1]}${mt&&v?' · '+Math.round(v/mt*100)+'%':''}</span></div>`}).join('');
+  const mt=eqs.reduce((a,e)=>a+acum(e.id,m,d),0),mdia=eqs.reduce((a,e)=>a+Number(e.meta||0),0),mm=mdia*work(m),prev=mdia*work(m,d),sal=mt-prev;
+  $('mTitle').textContent='Visão geral de '+d.toLocaleDateString('pt-BR',{month:'long'});
+  $('mMeta').textContent=fmt(mm)+' m ('+work(m)+' dias)';$('mTot').textContent=fmt(mt)+' m';$('mPrev').textContent=fmt(prev)+' m';
+  $('mSaldo').textContent=sal>=0?'adiantado '+fmt(sal)+' m':'atrasado '+fmt(-sal)+' m';
+  $('mPct').textContent=(mm?Math.round(mt/mm*100):0)+'% da meta prevista';
   drawChart();
   const days=monthDays(m),off=(days[0].getDay()+6)%7;
   $('calT').textContent=d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
