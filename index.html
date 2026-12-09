@@ -238,10 +238,10 @@ table.g{border-collapse:collapse;font-size:14px}
     <label>Equipe<select id="rEq" required></select></label>
     <label>Data<input type="date" id="rData" required></label>
     <div id="rTipoBox" class="form" style="gap:8px">
-      <label>Tipo de rede<select id="rTipo"></select></label>
-      <label class="chk"><input type="checkbox" id="rRocha">Trecho com rocha</label>
+      <label>Tipo de serviço / rede<select id="rTipo"></select></label>
+      <label class="chk" id="rRochaL"><input type="checkbox" id="rRocha">Trecho com rocha</label>
     </div>
-    <label>Metros executados<input type="number" id="rM" min="0" step="0.1" inputmode="decimal" required placeholder="Ex.: 50" style="font-size:22px;font-weight:600"></label>
+    <label id="rMLbl">Metros executados<input type="number" id="rM" min="0" step="0.1" inputmode="decimal" required placeholder="Ex.: 50" style="font-size:22px;font-weight:600"></label>
     <p id="rMeta" class="note" style="margin:-4px 0 0;font-weight:600;color:var(--ink)"></p>
     <label>O que foi feito / ocorrências<textarea id="rTxt" placeholder="Ex.: executou 50 m de rede, chuva no fim da tarde"></textarea></label>
     <button class="btn pri" type="submit" style="font-size:18px;min-height:52px">Salvar</button>
@@ -381,11 +381,14 @@ const eqName=id=>{const e=allEq().find(x=>x.id===id);return e?e.nome:'Equipe rem
 const obraOf=eqId=>S.obras.find(o=>o.equipes.some(e=>e.id===eqId));
 const eqOf=eqId=>allEq().find(e=>e.id===eqId);
 const tiposOf=o=>o&&Array.isArray(o.tipos)&&o.tipos.length?o.tipos:null;
-const tipoName=(eqId,t)=>{const o=obraOf(eqId),x=tiposOf(o)&&o.tipos.find(y=>y.id===t);return x?x.nome:''};
+const REP='rep',REP_NOME='Reposição de asfalto (diária)';
+const repOk=o=>!!(tiposOf(o)&&o.rep!==false);
+const tipoName=(eqId,t)=>{if(t===REP)return REP_NOME;const o=obraOf(eqId),x=tiposOf(o)&&o.tipos.find(y=>y.id===t);return x?x.nome:''};
 function metaOf(eqId,tipo,rocha){const o=obraOf(eqId),e=eqOf(eqId),ts=tiposOf(o);if(ts&&tipo){const t=ts.find(x=>x.id===tipo);if(t)return Number(rocha?t.mr:t.m)||1}return Number(e&&e.meta)||1}
 function ents(id,d){const out=[];const lg=S.prod[id+'|'+d];if(lg!==undefined&&lg!==''&&!isNaN(Number(lg)))out.push({m:Number(lg),tipo:null,rocha:false});S.rdo.forEach(x=>{if(x.c&&x.eq===id&&x.data===d)out.push(x)});return out}
-const P=(id,d)=>ents(id,d).reduce((a,x)=>a+Number(x.m||0),0);
-const F=(id,d)=>ents(id,d).reduce((a,x)=>a+Number(x.m||0)/metaOf(id,x.tipo,x.rocha),0);
+const P=(id,d)=>ents(id,d).reduce((a,x)=>a+(x.tipo===REP?0:Number(x.m||0)),0);
+const isRep=(id,d)=>ents(id,d).some(x=>x.tipo===REP);
+const F=(id,d)=>ents(id,d).reduce((a,x)=>a+(x.tipo===REP?1:Number(x.m||0)/metaOf(id,x.tipo,x.rocha)),0);
 const pct=f=>Math.round(f*100)+'%';
 const status=(v,f)=>{if(!v)return['⏳','sem lançamento'];return f<1?['😕','abaixo da meta']:f<=1.1?['👍','dentro da meta']:['🚀','superou a meta']};
 const mk=d=>d.slice(0,7);
@@ -402,19 +405,19 @@ $('dia').onchange=e=>{if(e.target.value){dia=e.target.value;render()}};
 function medal(k){const c=[['#c9a227','#f3d36b','#7a5c00'],['#9e9e9e','#e6e6e6','#4d4d4d'],['#b06a2c','#e6a46a','#5c3210']][k];
   return `<svg viewBox="0 0 54 66"><path d="M14 30 L22 36 L16 64 L11 58 L5 63Z" fill="#8e1b1b"/><path d="M40 30 L32 36 L38 64 L43 58 L49 63Z" fill="#a52a2a"/><circle cx="27" cy="22" r="20" fill="${c[0]}"/><circle cx="27" cy="22" r="15.5" fill="${c[1]}"/><text x="27" y="29" text-anchor="middle" font-family="Fraunces,serif" font-weight="600" font-size="20" fill="${c[2]}">${k+1}</text></svg>`}
 
-function lastTipoOf(eqId){if(S.lastTipo&&S.lastTipo[eqId])return S.lastTipo[eqId];const l=S.rdo.filter(x=>x.c&&x.eq===eqId&&x.tipo).sort((a,b)=>b.data.localeCompare(a.data))[0];return l?l.tipo:null}
+function lastTipoOf(eqId){if(S.lastTipo&&S.lastTipo[eqId]&&S.lastTipo[eqId]!==REP)return S.lastTipo[eqId];const l=S.rdo.filter(x=>x.c&&x.eq===eqId&&x.tipo&&x.tipo!==REP).sort((a,b)=>b.data.localeCompare(a.data))[0];return l?l.tipo:null}
 function obraStats(o,m,d){
   const eqs=o.equipes,n=eqs.length||1,wt=work(m)||1,wtd=work(m,d),days=monthDays(m);
   const fcum=eqs.reduce((a,e)=>a+acumF(e.id,m,d),0),prod=eqs.reduce((a,e)=>a+acum(e.id,m,d),0);
   const ts=tiposOf(o),metaDia=eqs.reduce((a,e)=>a+metaOf(e.id,ts?lastTipoOf(e.id):null,false),0);
-  const pct=fcum/(n*wt),prev=wtd/wt,remF=Math.max(0,n*wt-fcum),falta=remF/n*metaDia;
+  const pct=fcum/(n*wt),prev=wtd/wt;
   const hasD=eqs.some(e=>ents(e.id,ymd(d)).length);
   const rest=days.filter(x=>isWork(x)&&(x>d||(ymd(x)===ymd(d)&&!hasD))).length;
-  const minDia=rest?falta/rest:falta,semana=S.sab?6:5;
-  const dayF=days.map(x=>{const k=ymd(x),has=eqs.some(e=>ents(e.id,k).length);return{x,has,f:eqs.reduce((a,e)=>a+F(e.id,k),0)/n,m:eqs.reduce((a,e)=>a+P(e.id,k),0)}});
+  const semana=S.sab?6:5,minDia=metaDia,falta=pct>=1?0:metaDia*rest;
+  const dayF=days.map(x=>{const k=ymd(x),has=eqs.some(e=>ents(e.id,k).length);return{x,has,rep:eqs.some(e=>isRep(e.id,k)),f:eqs.reduce((a,e)=>a+F(e.id,k),0)/n,m:eqs.reduce((a,e)=>a+P(e.id,k),0)}});
   let run=0;const curve=[],goal=[];let g=0;dayF.forEach(z=>{if(isWork(z.x))g+=1/wt;goal.push(g);run+=z.f/wt;curve.push(run)});
   const tipos=ts?[...new Set(eqs.map(e=>tipoName(e.id,lastTipoOf(e.id))).filter(Boolean))]:[];
-  return{n,wt,wtd,fcum,prod,pct,prev,falta,rest,minDia,minSem:minDia*Math.min(semana,rest||semana),metaDia,metaMes:metaDia*wt,dayF,curve,goal,tipos,ts}}
+  return{n,wt,wtd,fcum,prod,pct,prev,falta,rest,minDia,minSem:metaDia*semana,metaDia,metaMes:metaDia*wt,dayF,curve,goal,tipos,ts}}
 function drawObra(svg){
   const o=S.obras.find(x=>x.id===svg.dataset.o);if(!o)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
   const d=parse(dia),st=obraStats(o,mk(dia),d),N=st.dayF.length,li=st.dayF.findIndex(z=>ymd(z.x)===ymd(d)),lim=li<0?N-1:li;
@@ -436,8 +439,8 @@ function renderPainel(){
   $('ocards').innerHTML=S.obras.map(o=>{const st=obraStats(o,m,d),gap=Math.round((st.pct-st.prev)*100);
     const face=!st.prod&&!st.wtd?['⏳','mês começando']:st.pct>=st.prev*1.1&&st.pct>0?['🚀','acima do previsto']:st.pct>=st.prev?['👍','dentro do previsto']:['😕','abaixo do previsto'];
     const sit=gap>0?`adiantado ${gap} ${gap===1?'ponto':'pontos'}`:gap<0?`atrasado ${-gap} ${gap===-1?'ponto':'pontos'}`:'em dia com o previsto';
-    const strip=st.dayF.map(z=>{const k=ymd(z.x),c=z.x>d?(isWork(z.x)?'fut':'off'):!z.has?(isWork(z.x)?'':'off'):z.f>=1?'ok':'low';return `<span class="${c}${k===ymd(today)?' hoje':''}" title="${z.x.getDate()}/${pad(z.x.getMonth()+1)}${z.has?' · '+fmt(z.m)+' m · '+pct(z.f)+' da meta':''}">${z.x.getDate()}</span>`}).join('');
-    const done=st.falta<=0.05;
+    const strip=st.dayF.map(z=>{const k=ymd(z.x),c=z.x>d?(isWork(z.x)?'fut':'off'):!z.has?(isWork(z.x)?'':'off'):z.f>=1?'ok':'low';return `<span class="${c}${k===ymd(today)?' hoje':''}" title="${z.x.getDate()}/${pad(z.x.getMonth()+1)}${z.has?' · '+fmt(z.m)+' m · '+pct(z.f)+' da meta'+(z.rep?' · reposição (diária)':''):''}">${z.x.getDate()}</span>`}).join('');
+    const done=st.pct>=1;
     return `<div class="card dark c-green">
       <div class="chead"><h3>${esc(o.nome)} · ${mesN}</h3><span class="pill">${o.equipes.length} ${o.equipes.length===1?'equipe':'equipes'}</span></div>
       <div class="otop"><div><div class="big num">${pct(st.pct)} <small>da meta do mês</small></div><div class="dsub">${fmt(st.prod)} m produzidos · previsto até ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}: ${pct(st.prev)}</div><span class="ostat ${gap>=0?'up':'down'}">${face[1]} · ${sit}</span></div><div class="face" role="img" aria-label="${face[1]}">${face[0]}</div></div>
@@ -446,11 +449,11 @@ function renderPainel(){
       <div class="sleg"><span><i style="background:#2f8a4a"></i>bateu a meta</span><span><i style="background:var(--rust)"></i>abaixo da meta</span><span><i style="background:rgba(255,255,255,.08)"></i>sem lançamento</span><span><i style="border:1px dashed rgba(255,255,255,.35)"></i>dias que faltam</span></div>
       <div class="ogrid">
         <div><small>Meta do mês</small><b class="num">${st.ts?'≈ ':''}${fmt(Math.round(st.metaMes))} m</b></div>
-        <div><small>Falta produzir</small><b class="num">${done?'0 m 🚀':fmt(Math.ceil(st.falta))+' m'}</b></div>
-        <div class="hl"><small>Mínimo por dia</small><b class="num">${done?'—':fmt(Math.ceil(st.minDia))+' m'}</b></div>
-        <div><small>Mínimo por semana</small><b class="num">${done?'—':fmt(Math.ceil(st.minSem))+' m'}</b></div>
+        <div><small>Falta produzir no mês</small><b class="num">${done?'0 m 🚀':fmt(Math.ceil(st.falta))+' m'}</b></div>
+        <div class="hl"><small>Mínimo por dia</small><b class="num">${fmt(Math.ceil(st.minDia))} m</b></div>
+        <div><small>Mínimo por semana</small><b class="num">${fmt(Math.ceil(st.minSem))} m</b></div>
       </div>
-      <div class="onote">${done?'Meta do mês já cumprida. Tudo o que vier agora é a mais! ':''}${st.rest} ${st.rest===1?'dia útil restante':'dias úteis restantes'} no mês${st.ts&&st.tipos.length?' · valores em metros calculados para a rede '+esc(st.tipos.join(', '))+', a última lançada':''}${st.ts&&!st.tipos.length?' · valores em metros pela meta padrão da equipe até o primeiro lançamento com tipo de rede':''}.</div>
+      <div class="onote">${o.equipes.length>1?'Mínimos somam as '+o.equipes.length+' equipes da obra. ':''}${done?'Meta do mês já cumprida. Tudo o que vier agora é a mais! ':''}${st.rest} ${st.rest===1?'dia útil restante':'dias úteis restantes'} no mês${st.ts&&st.tipos.length?' · valores em metros calculados para a rede '+esc(st.tipos.join(', '))+', a última lançada':''}${st.ts&&!st.tipos.length?' · valores em metros pela meta padrão da equipe até o primeiro lançamento com tipo de rede':''}.</div>
     </div>`}).join('');
   document.querySelectorAll('#ocards svg').forEach(v=>obsRO.observe(v));
   const cm=ymd(today).slice(0,7),wtd=Math.max(1,work(cm,today));$('rkTitle').textContent='Ranking geral de '+today.toLocaleDateString('pt-BR',{month:'long'});
@@ -518,26 +521,29 @@ function renderGrid(){
   let h=`<thead><tr><th class="nm">Equipe</th>${days.map(d=>`<th><b>${d.getDate()}</b>${wd[d.getDay()]}</th>`).join('')}<th class="tot">Total</th><th class="tot">% da meta</th></tr></thead><tbody>`;
   S.obras.forEach(o=>{h+=`<tr class="ob"><td colspan="${days.length+3}">${esc(o.nome)}</td></tr>`;
     o.equipes.forEach(e=>{h+=`<tr><td class="nm">${esc(e.nome)}<div class="note" style="font-weight:400">${tiposOf(o)?'meta pelo tipo de rede':'meta '+fmt(Number(e.meta)||0)+' m/dia'}</div></td>`+days.map(d=>{const k=ymd(d),v=P(e.id,k),f=F(e.id,k),has=ents(e.id,k).length;const c=!has?(isWork(d)?'':'we'):(f>=1?'ok':'low');
-      return `<td class="${c} num" style="padding:10px 4px;min-width:46px" title="${has?pct(f)+' da meta':''}">${has?fmt(v):''}</td>`}).join('')+`<td class="tot num">${fmt(acum(e.id,mes))} m</td><td class="tot num">${pct(acumF(e.id,mes)/wt)}</td></tr>`})});
+      return `<td class="${c} num" style="padding:10px 4px;min-width:46px" title="${has?pct(f)+' da meta'+(isRep(e.id,k)?' · reposição (diária)':''):''}">${has?(isRep(e.id,k)&&!v?'Rep.':fmt(v)+(isRep(e.id,k)?'+R':'')):''}</td>`}).join('')+`<td class="tot num">${fmt(acum(e.id,mes))} m</td><td class="tot num">${pct(acumF(e.id,mes)/wt)}</td></tr>`})});
   $('grid').innerHTML=h+'</tbody>';
 }
 function fillSelects(){const o=allEq().map(e=>`<option value="${e.id}">${esc(e.nome)} · ${esc(e.obra)}</option>`).join('');$('rEq').innerHTML=o;$('rFilt').innerHTML='<option value="">Todas as equipes</option>'+o}
 $('rData').value=dia;
 function rdoBox(){const eq=$('rEq').value,o=obraOf(eq),ts=tiposOf(o);$('rTipoBox').hidden=!ts;
-  if(ts){const keep=$('rTipo').value;$('rTipo').innerHTML=ts.map(t=>`<option value="${esc(t.id)}">${esc(t.nome)}</option>`).join('');const want=ts.some(t=>t.id===keep)&&keep?keep:S.lastTipo[eq];if(want&&ts.some(t=>t.id===want))$('rTipo').value=want}
+  if(ts){const keep=$('rTipo').value,ids=ts.map(t=>t.id).concat(repOk(o)?[REP]:[]);$('rTipo').innerHTML=ts.map(t=>`<option value="${esc(t.id)}">${esc(t.nome)}</option>`).join('')+(repOk(o)?`<option value="${REP}">${REP_NOME}</option>`:'');const want=ids.includes(keep)&&keep?keep:S.lastTipo[eq];if(want&&ids.includes(want))$('rTipo').value=want}
+  const rep=ts&&$('rTipo').value===REP;$('rRochaL').hidden=rep;$('rMLbl').firstChild.textContent=rep?'Metros de reposição (opcional)':'Metros executados';$('rM').required=!rep;
+  if(rep){$('rMeta').textContent='Reposição é paga como diária: o dia conta como meta cumprida para a equipe. 👍';return}
   const mt=metaOf(eq,ts?$('rTipo').value:null,ts&&$('rRocha').checked);$('rMeta').textContent='Meta do dia para esta equipe'+(ts?' neste tipo de rede':'')+': '+fmt(mt)+' m';}
 $('rEq').addEventListener('change',()=>{$('rTipo').value='';rdoBox()});$('rTipo').onchange=rdoBox;$('rRocha').onchange=rdoBox;
 $('rdoForm').onsubmit=e=>{e.preventDefault();const ts=tiposOf(obraOf($('rEq').value));
-  const r={id:uid(),data:$('rData').value,eq:$('rEq').value,m:$('rM').value===''?null:Number($('rM').value),tipo:ts?$('rTipo').value:null,rocha:!!(ts&&$('rRocha').checked),txt:$('rTxt').value.trim(),c:1};
-  if(!r.data||!r.eq||r.m===null||isNaN(r.m))return;if(!r.txt)r.txt='Produção do dia: '+fmt(r.m)+' m'+(r.tipo?' de rede '+tipoName(r.eq,r.tipo)+(r.rocha?' com rocha':''):'')+'.';
-  if(r.tipo)S.lastTipo[r.eq]=r.tipo;S.rdo.push(r);save();if(cloud)api({action:'add',table:'rdo',row:rdoTo(r)});$('rTxt').value='';$('rM').value='';$('rRocha').checked=false;render();
+  const isR=!!(ts&&$('rTipo').value===REP);
+  const r={id:uid(),data:$('rData').value,eq:$('rEq').value,m:$('rM').value===''?(isR?0:null):Number($('rM').value),tipo:ts?$('rTipo').value:null,rocha:!!(ts&&!isR&&$('rRocha').checked),txt:$('rTxt').value.trim(),c:1};
+  if(!r.data||!r.eq||r.m===null||isNaN(r.m))return;if(!r.txt)r.txt=isR?'Reposição de asfalto (diária)'+(r.m?': '+fmt(r.m)+' m':'')+'.':'Produção do dia: '+fmt(r.m)+' m'+(r.tipo?' de rede '+tipoName(r.eq,r.tipo)+(r.rocha?' com rocha':''):'')+'.';
+  if(r.tipo&&!isR)S.lastTipo[r.eq]=r.tipo;S.rdo.push(r);save();if(cloud)api({action:'add',table:'rdo',row:rdoTo(r)});$('rTxt').value='';$('rM').value='';$('rRocha').checked=false;render();
   const v=P(r.eq,r.data),f=F(r.eq,r.data),x=status(v,f);
-  $('rMsg').textContent=`Salvo! ${eqName(r.eq)} em ${parse(r.data).toLocaleDateString('pt-BR')}: ${fmt(v)} m no dia, ${pct(f)} da meta ${x[0]}`;};
+  $('rMsg').textContent=isR?`Salvo! Reposição (diária) de ${eqName(r.eq)} em ${parse(r.data).toLocaleDateString('pt-BR')}: o dia conta como meta cumprida 👍`:`Salvo! ${eqName(r.eq)} em ${parse(r.data).toLocaleDateString('pt-BR')}: ${fmt(v)} m no dia, ${pct(f)} da meta ${x[0]}`;};
 $('goRdo').onclick=()=>{$('rData').value=dia;$('rMsg').textContent=''};
 function renderRdo(){const f=$('rFilt').value;
   const lg=Object.entries(S.prod).filter(([k,v])=>v!==''&&v!==null&&!isNaN(Number(v))).map(([k,v])=>{const[eq,data]=k.split('|');return{id:'lg:'+k,eq,data,m:Number(v),txt:'Lançamento antigo, feito direto na tela Produção diária (versão anterior do site). Se não for real, exclua.',lg:1}});
   const l=[...S.rdo,...lg].filter(x=>!f||x.eq===f).sort((a,b)=>b.data.localeCompare(a.data));
-  $('rList').innerHTML=l.map(x=>{const tp=x.tipo?tipoName(x.eq,x.tipo)+(x.rocha?' · com rocha':''):'';return `<div class="ritem"><header><span>${x.lg?'<b style="color:var(--rust)">Antigo · </b>':''}<b style="color:var(--ink)">${esc(eqName(x.eq))}</b> · ${parse(x.data).toLocaleDateString('pt-BR')}${x.m!==null&&x.m!==undefined?' · <span class="num">'+fmt(x.m)+' m</span>':''}${tp?' · rede '+esc(tp):''}</span><button class="x" data-del="${x.id}" aria-label="Excluir registro">Excluir</button></header><p>${esc(x.txt)}</p></div>`}).join('')||'<p class="empty">Nenhum registro ainda.</p>'}
+  $('rList').innerHTML=l.map(x=>{const tp=x.tipo===REP?'':x.tipo?tipoName(x.eq,x.tipo)+(x.rocha?' · com rocha':''):'';return `<div class="ritem"><header><span>${x.lg?'<b style="color:var(--rust)">Antigo · </b>':''}<b style="color:var(--ink)">${esc(eqName(x.eq))}</b> · ${parse(x.data).toLocaleDateString('pt-BR')}${x.m!==null&&x.m!==undefined?' · <span class="num">'+fmt(x.m)+' m</span>':''}${x.tipo===REP?' · <b style="color:var(--good)">reposição (diária)</b>':''}${tp?' · rede '+esc(tp):''}</span><button class="x" data-del="${x.id}" aria-label="Excluir registro">Excluir</button></header><p>${esc(x.txt)}</p></div>`}).join('')||'<p class="empty">Nenhum registro ainda.</p>'}
 $('rFilt').onchange=renderRdo;
 $('rList').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.c){const id=b.dataset.del;if(id.startsWith('lg:'))delete S.prod[id.slice(3)];else{S.rdo=S.rdo.filter(x=>x.id!==id);if(cloud)api({action:'del',table:'rdo',id})}save();render()}else{b.dataset.c=1;b.textContent='Confirmar exclusão (a metragem sai da produção)'}};
 
@@ -549,12 +555,14 @@ function renderEq(){
    ${ts?`<h3 style="margin:20px 0 4px;font-size:17px">Meta por tipo de rede (m/dia)</h3><p class="note" style="margin:0 0 8px">Vale para todas as equipes desta obra.</p>
    <div class="tpr note"><span>Tipo de rede</span><span>Normal</span><span>Com rocha</span><span></span></div>
    ${ts.map(t=>`<div class="tpr" data-t="${esc(t.id)}"><input value="${esc(t.nome)}" data-f="tnome" aria-label="Tipo de rede"><input type="number" min="0" step="0.5" value="${esc(t.m)}" data-f="tm" aria-label="Meta normal"><input type="number" min="0" step="0.5" value="${esc(t.mr)}" data-f="tmr" aria-label="Meta com rocha"><button class="x" data-rmt="${esc(t.id)}" aria-label="Remover tipo">✕</button></div>`).join('')}
+   <label class="chk" style="margin-top:8px"><input type="checkbox" data-rep="${o.id}" ${o.rep!==false?'checked':''}>Permitir lançar reposição de asfalto (paga como diária, conta como meta cumprida)</label>
    <div class="cfg" style="margin-top:8px"><button class="btn" data-addt="${o.id}">Adicionar tipo de rede</button><button class="btn" data-not="${o.id}">Usar meta única</button></div>`
    :`<div class="cfg" style="margin-top:12px"><button class="btn" data-ust="${o.id}">Usar meta por tipo de rede</button></div>`}</div>`}).join('');
   $('sab').checked=!!S.sab;$('fer').value=S.fer[mk(dia)]||'';$('fer').previousSibling.textContent='Feriados de '+parse(dia).toLocaleDateString('pt-BR',{month:'long'})+' (dias separados por vírgula)';
 }
 $('obras').addEventListener('change',e=>{const t=e.target,c=t.closest('[data-o]');if(!c)return;const o=S.obras.find(x=>x.id===c.dataset.o);
-  if(t.dataset.f==='onome')o.nome=t.value.trim()||o.nome;
+  if(t.dataset.rep){o.rep=t.checked}
+  else if(t.dataset.f==='onome')o.nome=t.value.trim()||o.nome;
   else if(t.closest('[data-t]')){const q=o.tipos.find(x=>x.id===t.closest('[data-t]').dataset.t);if(t.dataset.f==='tnome')q.nome=t.value.trim()||q.nome;if(t.dataset.f==='tm')q.m=Number(t.value)||0;if(t.dataset.f==='tmr')q.mr=Number(t.value)||0}
   else{const r=t.closest('[data-e]'),q=o.equipes.find(x=>x.id===r.dataset.e);if(t.dataset.f==='enome')q.nome=t.value.trim()||q.nome;if(t.dataset.f==='emeta')q.meta=Number(t.value)||0}
   save();fillSelects();fillAb();rdoBox();renderPainel();renderGrid();});
