@@ -376,20 +376,22 @@ const API_URL='https://script.google.com/macros/s/AKfycbwiyLF3XYs8emsZIYPCB8mRq2
 const cloud=!!API_URL;
 const cfgOf=()=>JSON.stringify({obras:S.obras,sab:!!S.sab,fer:S.fer||{}});
 let lastCfg=null,cfgTimer=null,pending=0,lastSync=null,syncErr='';
-const LOCAL0=JSON.parse(JSON.stringify(S));
+let LOCAL0=JSON.parse(JSON.stringify(S));
+if(cloud){try{const bk=localStorage.getItem(KEY+'-local');if(bk)LOCAL0=JSON.parse(bk);else if(!localStorage.getItem(KEY+'-cloud'))localStorage.setItem(KEY+'-local',JSON.stringify(S))}catch(e){}}
+const dstr=v=>{v=String(v||'');if(v.includes('T')){const d=new Date(v);if(!isNaN(d))return ymd(d)}return v.slice(0,10)};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(cloud&&lastCfg!==null){const c=cfgOf();if(c!==lastCfg){lastCfg=c;clearTimeout(cfgTimer);cfgTimer=setTimeout(()=>api({action:'config',config:JSON.parse(c)}),800)}}};
 function syncMsg(){if(!cloud)return;const el=$('sync');el.textContent=syncErr?('⚠️ Sem conexão com a planilha: '+syncErr+'. Tentando de novo...'):pending?'Salvando na planilha...':lastSync?('✔ Conectado à planilha · atualizado às '+lastSync.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})):'Conectando à planilha...';el.style.color=syncErr?'var(--rust)':''}
 function api(body){pending++;syncMsg();return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.erro||'erro');syncErr=''}).catch(e=>{syncErr=String(e.message||e)}).finally(()=>{pending--;syncMsg();if(!pending)pull()})}
-const rdoFrom=x=>({id:String(x.id),data:String(x.data).slice(0,10),eq:String(x.equipe_id),m:Number(x.metros)||0,tipo:x.tipo_id?String(x.tipo_id):null,rocha:x.rocha==='Sim'||x.rocha===true,txt:String(x.descricao||''),c:1});
-const abFrom=x=>({id:String(x.id),data:String(x.data).slice(0,10),obra:String(x.obra_id),eq:x.equipe_id?String(x.equipe_id):'',vei:String(x.veiculo||''),comb:String(x.combustivel||''),lit:Number(x.litros)||0,val:Number(x.valor)||0,km:x.km_horimetro===''||x.km_horimetro==null?null:Number(x.km_horimetro),posto:String(x.posto||''),obs:String(x.observacao||'')});
+const rdoFrom=x=>({id:String(x.id),data:dstr(x.data),eq:String(x.equipe_id),m:Number(x.metros)||0,tipo:x.tipo_id?String(x.tipo_id):null,rocha:x.rocha==='Sim'||x.rocha===true,txt:String(x.descricao||''),c:1});
+const abFrom=x=>({id:String(x.id),data:dstr(x.data),obra:String(x.obra_id),eq:x.equipe_id?String(x.equipe_id):'',vei:String(x.veiculo||''),comb:String(x.combustivel||''),lit:Number(x.litros)||0,val:Number(x.valor)||0,km:x.km_horimetro===''||x.km_horimetro==null?null:Number(x.km_horimetro),posto:String(x.posto||''),obs:String(x.observacao||'')});
 function rdoTo(x){const o=obraOf(x.eq);return{id:x.id,data:x.data,equipe_id:x.eq,equipe:eqName(x.eq),obra:o?o.nome:'',tipo_id:x.tipo||'',tipo_rede:x.tipo?tipoName(x.eq,x.tipo):'',rocha:x.rocha?'Sim':'Não',metros:x.m,descricao:x.txt}}
 const abTo=a=>({id:a.id,data:a.data,obra_id:a.obra,obra:obName(a.obra),equipe_id:a.eq||'',equipe:a.eq?eqName(a.eq):'',veiculo:a.vei,combustivel:a.comb,litros:a.lit,valor:a.val,km_horimetro:a.km==null?'':a.km,posto:a.posto,observacao:a.obs});
 function pull(){if(!cloud||pending)return;fetch(API_URL+'?t='+Date.now()).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.erro||'erro');if(pending)return;
   if(j.config&&j.config.obras){S.obras=j.config.obras;S.sab=!!j.config.sab;S.fer=j.config.fer||{}}
   S.rdo=(j.rdo||[]).map(rdoFrom);S.abast=(j.abast||[]).map(abFrom);S.prod={};S.sample=false;
   const first=lastCfg===null;lastCfg=cfgOf();if(first&&!j.config)api({action:'config',config:JSON.parse(lastCfg)});
-  syncErr='';lastSync=new Date();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(first)offerMigration(j);render()}).catch(e=>{syncErr=String(e.message||e);syncMsg()})}
+  syncErr='';lastSync=new Date();try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-cloud','1')}catch(e){}if(first)offerMigration(j);render()}).catch(e=>{syncErr=String(e.message||e);syncMsg()})}
 function localOnly(){const L=LOCAL0;const rd=(L.rdo||[]).filter(x=>x.c&&!x.ex);const lg=Object.entries(L.prod||{}).filter(([k,v])=>v!==''&&v!=null&&!isNaN(Number(v))).map(([k,v])=>{const[eq,data]=k.split('|');return{id:'lg'+k.replace(/\W/g,''),data,eq,m:Number(v),tipo:null,rocha:false,txt:'Lançamento antigo (Produção diária).',c:1}});const ab=(L.abast||[]).filter(a=>!a.ex);return{rdo:[...rd,...lg],abast:ab}}
 function offerMigration(j){let done=false;try{done=localStorage.getItem(KEY+'-migrado')==='1'}catch(e){}const l=localOnly(),ids=new Set([...(j.rdo||[]).map(x=>String(x.id)),...(j.abast||[]).map(x=>String(x.id))]);const rd=l.rdo.filter(x=>!ids.has(x.id)),ab=l.abast.filter(x=>!ids.has(x.id));
   if(done||(!rd.length&&!ab.length))return;$('migBar').hidden=false;$('migTxt').textContent=`Este navegador tem ${rd.length} lançamento(s) de produção e ${ab.length} abastecimento(s) que ainda não estão na planilha.`;
