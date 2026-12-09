@@ -94,7 +94,7 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
   <div class="txt">
     <h1 id="greet">Bom dia, <i>equipe ERP</i></h1>
     <p id="greetSub">Resumo da produção de hoje nas frentes de obra.</p>
-    <div class="ctl"><label>Dia do relatório<input type="date" id="dia"></label><a class="btn pri" href="#rdo" id="goRdo" style="text-decoration:none;display:inline-flex;align-items:center">Lançar produção do dia</a></div>
+    <div class="ctl"><label>Data de referência<input type="date" id="dia"></label><a class="btn pri" href="#rdo" id="goRdo" style="text-decoration:none;display:inline-flex;align-items:center">Lançar produção do dia</a></div>
   </div>
   <div class="hrank"><div class="chead"><h3 id="rkTitle">Ranking geral do mês</h3><span class="pill">todas as equipes</span></div><div id="rank"></div></div>
 </div>
@@ -102,7 +102,6 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
 <script>/* placeholder to keep order */</script>
 
 <style>
-.row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:18px}
 .dark{color:#fff;border:0}
 .dark h3,.dark .big{color:#fff}
 .dark .pill{background:rgba(255,255,255,.16);color:#fff}
@@ -111,54 +110,34 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
 .big small{font:500 18px "Instrument Sans",sans-serif;opacity:.85}
 .kv{display:grid;grid-template-columns:auto auto;gap:4px 14px;margin-top:14px;font-size:14px;justify-content:start}
 .kv span{opacity:.82}
-.dtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.face{font-size:44px;line-height:1}
-.dsub{font-size:14px;opacity:.9;margin-top:6px}
-.dobras{display:flex;flex-direction:column;gap:10px;margin-top:16px}
-.dob{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;background:rgba(255,255,255,.14);border-radius:10px;padding:8px 12px}
-.dob .e{font-size:26px;grid-row:1/3}
-.dob b{font-size:15px}
-.dob span{font-size:13px;opacity:.9}
-.dob .v{grid-column:3;grid-row:1/3;text-align:right;font-weight:600;white-space:nowrap}
-.dob b{grid-column:2;grid-row:1}
-.dob .st{grid-column:2;grid-row:2}
-.dleg{font-size:12px;opacity:.85;margin-top:12px}
-.meter{height:8px;border-radius:9px;background:rgba(255,255,255,.22);margin-top:14px;overflow:hidden}
-.meter i{display:block;height:100%;background:#fff;border-radius:9px}
-.fig{position:relative;min-height:190px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px}
-.cal b{color:var(--mute);font-weight:500;padding-bottom:2px}
-.cal button{border:0;border-radius:8px;aspect-ratio:1;background:var(--soft);font-size:13px;padding:0;min-height:30px}
-.cal .ok{background:color-mix(in srgb,var(--good) 28%,var(--card))}
-.cal .low{background:color-mix(in srgb,var(--bad) 30%,var(--card))}
-.cal .off{background:none;color:var(--mute)}
-.cal .sel{outline:2px solid var(--ink)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-@media(max-width:1100px){.row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row3>.cal-card{grid-column:1/-1}}
-@media(max-width:600px){.row3{grid-template-columns:minmax(0,1fr)}}
+.face{font-size:48px;line-height:1}
+.dsub{font-size:14px;opacity:.85;margin-top:6px}
+.fig{position:relative;min-height:150px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ocards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px}
+.otop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ostat{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.12)}
+.ostat.up{background:color-mix(in srgb,var(--good) 55%,transparent)}
+.ostat.down{background:var(--rust)}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:4px;margin-top:14px}
+.strip span{border-radius:6px;font-size:11px;text-align:center;padding:5px 0;background:rgba(255,255,255,.08);color:rgba(255,255,255,.75)}
+.strip .ok{background:#2f8a4a;color:#fff}
+.strip .low{background:var(--rust);color:#fff}
+.strip .off{background:none;color:rgba(255,255,255,.3)}
+.strip .fut{background:none;border:1px dashed rgba(255,255,255,.2)}
+.strip .hoje{outline:2px solid #fff}
+.sleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;opacity:.8;margin-top:8px}
+.sleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ogrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.ogrid div{background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px}
+.ogrid small{display:block;font-size:12px;opacity:.75}
+.ogrid b{font-size:20px;white-space:nowrap}
+.ogrid .hl{background:var(--rust)}
+.onote{font-size:13px;opacity:.75;margin-top:10px}
+@media(max-width:560px){.ogrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ogrid b{font-size:clamp(16px,1.6vw,20px)}
 </style>
 <section class="view" id="v-painel2">
-<div class="row3">
-  <div class="card dark c-green">
-    <div class="chead"><h3>Produção do dia</h3><span class="pill" id="dLbl"></span></div>
-    <div class="dtop"><div class="big num" id="dTot">0 <small>m</small></div><div class="face" id="dFace"></div></div>
-    <div class="dsub" id="dSub"></div>
-    <div class="meter"><i id="dBar" style="width:0"></i></div>
-    <div id="dObras" class="dobras"></div>
-    <div class="dleg">😕 abaixo da meta · 👍 dentro da meta · 🚀 superou a meta · ⏳ sem lançamento</div>
-  </div>
-  <div class="card dark c-rust">
-    <div class="chead"><h3 id="mTitle">Visão geral do mês</h3><span class="pill num" id="mPct"></span></div>
-    <div class="fig" id="mFig"><svg id="mSvg"></svg></div>
-    <div class="kv"><span>Meta prevista do mês</span><b class="num" id="mMeta"></b><span>Cumprido até agora</span><b class="num" id="mTot"></b><span>Previsto até o dia</span><b class="num" id="mPrev"></b><span>Situação</span><b class="num" id="mSaldo"></b></div>
-  </div>
-  <div class="card cal-card">
-    <div class="chead"><h3 id="calT">Calendário</h3></div>
-    <div class="cal" id="cal"></div>
-    <div class="legend"><span><i style="background:color-mix(in srgb,var(--good) 28%,var(--card))"></i>Meta batida</span><span><i style="background:color-mix(in srgb,var(--bad) 30%,var(--card))"></i>Abaixo da meta</span><span><i style="background:var(--soft)"></i>Sem lançamento</span></div>
-  </div>
-</div>
+<div class="ocards" id="ocards"></div>
 </section>
 
 <style>
@@ -206,7 +185,7 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
 </style>
 <section class="view" id="v-painel3">
 <div class="row3b">
-  <div class="card"><div class="chead"><h3>Equipes no dia</h3></div><ul class="list" id="eqDia"></ul></div>
+  <div class="card"><div class="chead"><h3 id="eqMesT">Equipes no mês</h3></div><ul class="list" id="eqDia"></ul></div>
   <div class="card"><div class="chead"><h3>Últimos RDOs</h3><a href="#rdo" class="pill" style="text-decoration:none">ver todos</a></div><ul class="list" id="rdoMini"></ul></div>
 </div>
 <div class="sample" id="migBar" hidden><span id="migTxt"></span><button id="migGo">Enviar para a planilha</button><button id="migNo">Não enviar</button></div>
@@ -423,51 +402,63 @@ $('dia').onchange=e=>{if(e.target.value){dia=e.target.value;render()}};
 function medal(k){const c=[['#c9a227','#f3d36b','#7a5c00'],['#9e9e9e','#e6e6e6','#4d4d4d'],['#b06a2c','#e6a46a','#5c3210']][k];
   return `<svg viewBox="0 0 54 66"><path d="M14 30 L22 36 L16 64 L11 58 L5 63Z" fill="#8e1b1b"/><path d="M40 30 L32 36 L38 64 L43 58 L49 63Z" fill="#a52a2a"/><circle cx="27" cy="22" r="20" fill="${c[0]}"/><circle cx="27" cy="22" r="15.5" fill="${c[1]}"/><text x="27" y="29" text-anchor="middle" font-family="Fraunces,serif" font-weight="600" font-size="20" fill="${c[2]}">${k+1}</text></svg>`}
 
-function drawChart(){
-  const s=$('mSvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
-  const m=mk(dia),days=monthDays(m),eqs=allEq(),n=eqs.length||1,wt=work(m)||1,lim=parse(dia);
-  let run=0,mrun=0;const real=[],goal=[];
-  days.forEach(d=>{if(isWork(d))mrun+=1/wt;goal.push(mrun);run+=eqs.reduce((a,e)=>a+F(e.id,ymd(d)),0)/n/wt;if(d<=lim)real.push(run)});
-  const top=Math.max(1,run)*1.08,l=8,r=W-8,t=10,b=H-22;
-  const x=i=>l+(r-l)*i/(days.length-1),y=v=>b-(b-t)*v/top;
-  const g=goal.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
-  const p=real.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
-  const area=real.length?`M${x(0)},${b} L${p.replace(/ /g,' L')} L${x(real.length-1)},${b}Z`:'';
-  const last=real.length?real[real.length-1]:0,li=real.length-1;
-  const ticks=[1,10,20,days.length].map(d=>`<text x="${x(d-1)}" y="${H-4}" font-size="12" fill="rgba(255,255,255,.7)" text-anchor="${d===1?'start':d===days.length?'end':'middle'}">${d}</text>`).join('');
-  s.innerHTML=`<line x1="${l}" x2="${r}" y1="${b}" y2="${b}" stroke="rgba(255,255,255,.35)"/>`+
-   `<polyline points="${g}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="4 4"/>`+
-   (area?`<path d="${area}" fill="rgba(255,255,255,.16)"/><polyline points="${p}" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="${x(li)}" cy="${y(last)}" r="4" fill="#fff"/><text x="${Math.min(x(li)+8,r-40)}" y="${y(last)-8}" font-size="12" fill="#fff">${pct(last)}</text>`:'')+
-   `<text x="${r}" y="${y(1)-6}" text-anchor="end" font-size="12" fill="rgba(255,255,255,.8)">meta prevista 100%</text>`+ticks;
+function lastTipoOf(eqId){if(S.lastTipo&&S.lastTipo[eqId])return S.lastTipo[eqId];const l=S.rdo.filter(x=>x.c&&x.eq===eqId&&x.tipo).sort((a,b)=>b.data.localeCompare(a.data))[0];return l?l.tipo:null}
+function obraStats(o,m,d){
+  const eqs=o.equipes,n=eqs.length||1,wt=work(m)||1,wtd=work(m,d),days=monthDays(m);
+  const fcum=eqs.reduce((a,e)=>a+acumF(e.id,m,d),0),prod=eqs.reduce((a,e)=>a+acum(e.id,m,d),0);
+  const ts=tiposOf(o),metaDia=eqs.reduce((a,e)=>a+metaOf(e.id,ts?lastTipoOf(e.id):null,false),0);
+  const pct=fcum/(n*wt),prev=wtd/wt,remF=Math.max(0,n*wt-fcum),falta=remF/n*metaDia;
+  const hasD=eqs.some(e=>ents(e.id,ymd(d)).length);
+  const rest=days.filter(x=>isWork(x)&&(x>d||(ymd(x)===ymd(d)&&!hasD))).length;
+  const minDia=rest?falta/rest:falta,semana=S.sab?6:5;
+  const dayF=days.map(x=>{const k=ymd(x),has=eqs.some(e=>ents(e.id,k).length);return{x,has,f:eqs.reduce((a,e)=>a+F(e.id,k),0)/n,m:eqs.reduce((a,e)=>a+P(e.id,k),0)}});
+  let run=0;const curve=[],goal=[];let g=0;dayF.forEach(z=>{if(isWork(z.x))g+=1/wt;goal.push(g);run+=z.f/wt;curve.push(run)});
+  const tipos=ts?[...new Set(eqs.map(e=>tipoName(e.id,lastTipoOf(e.id))).filter(Boolean))]:[];
+  return{n,wt,wtd,fcum,prod,pct,prev,falta,rest,minDia,minSem:minDia*Math.min(semana,rest||semana),metaDia,metaMes:metaDia*wt,dayF,curve,goal,tipos,ts}}
+function drawObra(svg){
+  const o=S.obras.find(x=>x.id===svg.dataset.o);if(!o)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const d=parse(dia),st=obraStats(o,mk(dia),d),N=st.dayF.length,li=st.dayF.findIndex(z=>ymd(z.x)===ymd(d)),lim=li<0?N-1:li;
+  const top=Math.max(1,st.curve[lim]||0)*1.08,l=8,r=W-8,t=8,b=H-20,x=i=>l+(r-l)*i/(N-1),y=v=>b-(b-t)*v/top;
+  const g=st.goal.map((v,i)=>`${x(i)},${y(v)}`).join(' '),pts=st.curve.slice(0,lim+1).map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+  const last=st.curve[lim]||0;
+  svg.innerHTML=`<line x1="${l}" x2="${r}" y1="${b}" y2="${b}" stroke="rgba(255,255,255,.3)"/><polyline points="${g}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.5" stroke-dasharray="4 4"/>`+
+   `<path d="M${x(0)},${b} L${pts.replace(/ /g,' L')} L${x(lim)},${b}Z" fill="rgba(255,75,0,.28)"/><polyline points="${pts}" fill="none" stroke="#ff4b00" stroke-width="3"/><circle cx="${x(lim)}" cy="${y(last)}" r="4.5" fill="#ff4b00" stroke="#fff" stroke-width="1.5"/>`+
+   `<text x="${r}" y="${y(1)-6}" text-anchor="end" font-size="12" fill="rgba(255,255,255,.75)">meta do mês 100%</text>`+
+   [1,10,20,N].map(k=>`<text x="${x(k-1)}" y="${H-3}" font-size="11" fill="rgba(255,255,255,.6)" text-anchor="${k===1?'start':k===N?'end':'middle'}">${k}</text>`).join('');
 }
-const ro=new ResizeObserver(drawChart);ro.observe($('mFig'));
-
+const obsRO=new ResizeObserver(es=>es.forEach(e=>drawObra(e.target)));
 function renderPainel(){
   const d=parse(dia),m=mk(dia),eqs=allEq();
   const h=today.getHours();$('greet').innerHTML=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+', <i>equipe ERP</i>';
   $('greetSub').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(isWork(d)?'':' · dia sem expediente previsto');
-  const work0=isWork(d),n=eqs.length||1,tot=eqs.reduce((a,e)=>a+P(e.id,dia),0),fd=eqs.reduce((a,e)=>a+F(e.id,dia),0)/n;
-  $('dLbl').textContent=d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
-  const gs=status(tot,fd);$('dTot').innerHTML=fmt(tot)+' <small>m</small>';$('dFace').textContent=gs[0];$('dFace').title=gs[1];
-  $('dSub').textContent=(tot?pct(fd)+' da meta do dia · ':'')+gs[1]+(work0?'':' · dia sem expediente previsto');
-  $('dBar').style.width=Math.min(100,fd*100)+'%';
-  $('dObras').innerHTML=S.obras.map(o=>{const q=o.equipes.length||1,v=o.equipes.reduce((a,e)=>a+P(e.id,dia),0),f=o.equipes.reduce((a,e)=>a+F(e.id,dia),0)/q,x=status(v,f);
-    return `<div class="dob"><span class="e" role="img" aria-label="${x[1]}">${x[0]}</span><b>${esc(o.nome)}</b><span class="v num">${fmt(v)} m</span><span class="st">${x[1]}${v?' · '+pct(f)+' da meta':''}</span></div>`}).join('');
-  const wt=work(m)||1,fm=eqs.reduce((a,e)=>a+acumF(e.id,m,d),0)/n/wt,prev=work(m,d)/wt,mtm=eqs.reduce((a,e)=>a+acum(e.id,m,d),0),gap=Math.round((fm-prev)*100);
-  $('mTitle').textContent='Visão geral de '+d.toLocaleDateString('pt-BR',{month:'long'});
-  $('mMeta').textContent='100% em '+work(m)+' dias úteis';$('mTot').textContent=pct(fm)+' ('+fmt(mtm)+' m)';$('mPrev').textContent=pct(prev);
-  const pt=k=>k+(k===1?' ponto':' pontos');$('mSaldo').textContent=gap===0?'em dia com a meta':gap>0?'adiantado '+pt(gap):'atrasado '+pt(-gap);
-  $('mPct').textContent=pct(fm)+' da meta prevista';
-  drawChart();
-  const days=monthDays(m),off=(days[0].getDay()+6)%7;
-  $('calT').textContent=d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
-  $('cal').innerHTML=['S','T','Q','Q','S','S','D'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(off)+days.map(dd=>{const k=ymd(dd),t=eqs.reduce((a,e)=>a+P(e.id,k),0),f=eqs.reduce((a,e)=>a+F(e.id,k),0)/n;
-    const c=!isWork(dd)&&!t?'off':!t?'':f>=1?'ok':'low';return `<button class="${c}${k===dia?' sel':''}" data-d="${k}" aria-label="${k}">${dd.getDate()}</button>`}).join('');
+  const mesN=d.toLocaleDateString('pt-BR',{month:'long'}),wd=['D','S','T','Q','Q','S','S'];
+  obsRO.disconnect();
+  $('ocards').innerHTML=S.obras.map(o=>{const st=obraStats(o,m,d),gap=Math.round((st.pct-st.prev)*100);
+    const face=!st.prod&&!st.wtd?['⏳','mês começando']:st.pct>=st.prev*1.1&&st.pct>0?['🚀','acima do previsto']:st.pct>=st.prev?['👍','dentro do previsto']:['😕','abaixo do previsto'];
+    const sit=gap>0?`adiantado ${gap} ${gap===1?'ponto':'pontos'}`:gap<0?`atrasado ${-gap} ${gap===-1?'ponto':'pontos'}`:'em dia com o previsto';
+    const strip=st.dayF.map(z=>{const k=ymd(z.x),c=z.x>d?(isWork(z.x)?'fut':'off'):!z.has?(isWork(z.x)?'':'off'):z.f>=1?'ok':'low';return `<span class="${c}${k===ymd(today)?' hoje':''}" title="${z.x.getDate()}/${pad(z.x.getMonth()+1)}${z.has?' · '+fmt(z.m)+' m · '+pct(z.f)+' da meta':''}">${z.x.getDate()}</span>`}).join('');
+    const done=st.falta<=0.05;
+    return `<div class="card dark c-green">
+      <div class="chead"><h3>${esc(o.nome)} · ${mesN}</h3><span class="pill">${o.equipes.length} ${o.equipes.length===1?'equipe':'equipes'}</span></div>
+      <div class="otop"><div><div class="big num">${pct(st.pct)} <small>da meta do mês</small></div><div class="dsub">${fmt(st.prod)} m produzidos · previsto até ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}: ${pct(st.prev)}</div><span class="ostat ${gap>=0?'up':'down'}">${face[1]} · ${sit}</span></div><div class="face" role="img" aria-label="${face[1]}">${face[0]}</div></div>
+      <div class="fig"><svg data-o="${esc(o.id)}" role="img" aria-label="Produção acumulada contra a meta do mês"></svg></div>
+      <div class="strip">${strip}</div>
+      <div class="sleg"><span><i style="background:#2f8a4a"></i>bateu a meta</span><span><i style="background:var(--rust)"></i>abaixo da meta</span><span><i style="background:rgba(255,255,255,.08)"></i>sem lançamento</span><span><i style="border:1px dashed rgba(255,255,255,.35)"></i>dias que faltam</span></div>
+      <div class="ogrid">
+        <div><small>Meta do mês</small><b class="num">${st.ts?'≈ ':''}${fmt(Math.round(st.metaMes))} m</b></div>
+        <div><small>Falta produzir</small><b class="num">${done?'0 m 🚀':fmt(Math.ceil(st.falta))+' m'}</b></div>
+        <div class="hl"><small>Mínimo por dia</small><b class="num">${done?'—':fmt(Math.ceil(st.minDia))+' m'}</b></div>
+        <div><small>Mínimo por semana</small><b class="num">${done?'—':fmt(Math.ceil(st.minSem))+' m'}</b></div>
+      </div>
+      <div class="onote">${done?'Meta do mês já cumprida. Tudo o que vier agora é a mais! ':''}${st.rest} ${st.rest===1?'dia útil restante':'dias úteis restantes'} no mês${st.ts&&st.tipos.length?' · valores em metros calculados para a rede '+esc(st.tipos.join(', '))+', a última lançada':''}${st.ts&&!st.tipos.length?' · valores em metros pela meta padrão da equipe até o primeiro lançamento com tipo de rede':''}.</div>
+    </div>`}).join('');
+  document.querySelectorAll('#ocards svg').forEach(v=>obsRO.observe(v));
   const cm=ymd(today).slice(0,7),wtd=Math.max(1,work(cm,today));$('rkTitle').textContent='Ranking geral de '+today.toLocaleDateString('pt-BR',{month:'long'});
   const rk=allEq().map(e=>({n:e.nome,o:e.obra,f:acumF(e.id,cm,today)/wtd,v:acum(e.id,cm)})).sort((a,b)=>b.f-a.f||b.v-a.v);
-  $('rank').innerHTML=`<div class="podium">${[0,1,2].map(k=>`<div>${medal(k)}<b>${rk[k]?esc(rk[k].n):'&nbsp;'}</b><span class="num">${rk[k]?pct(rk[k].f)+' da meta':'—'}</span>${rk[k]?'<span style="display:block">'+fmt(rk[k].v)+' m · '+esc(rk[k].o)+'</span>':''}</div>`).join('')}</div>`+
+  $('rank').innerHTML=`<div class="podium">${[0,1,2].map(k=>`<div>${medal(k)}<b>${rk[k]?esc(rk[k].n):'&nbsp;'}</b><span class="num">${rk[k]?pct(rk[k].f)+' do previsto':'—'}</span>${rk[k]?'<span style="display:block">'+fmt(rk[k].v)+' m · '+esc(rk[k].o)+'</span>':''}</div>`).join('')}</div>`+
     (rk.length>3?`<ol class="list" start="4" style="list-style:none">${rk.slice(3).map((r,i)=>`<li><span>${i+4}º ${esc(r.n)} <span class="note">· ${esc(r.o)}</span></span><b class="num">${pct(r.f)}</b></li>`).join('')}</ol>`:'');
-  $('eqDia').innerHTML=eqs.map(e=>{const v=P(e.id,dia),f=F(e.id,dia),x=status(v,f),tp=[...new Set(ents(e.id,dia).map(y=>tipoName(e.id,y.tipo)+(y.rocha?' rocha':'')).filter(Boolean))].join(', ');return `<li><span>${x[0]} ${esc(e.nome)}</span><b class="num">${fmt(v)} m · ${pct(f)}</b><div class="bar"><i style="width:${Math.min(100,f*100)}%;background:${f>=1?'var(--good)':'var(--rust)'}"></i></div><small>${esc(e.obra)}${tp?' · rede '+esc(tp):''}</small></li>`}).join('')||'<li class="empty">Cadastre equipes em Equipes e metas.</li>';
+  $('eqMesT').textContent='Equipes em '+mesN;
+  $('eqDia').innerHTML=eqs.map(e=>{const wt=work(m)||1,f=acumF(e.id,m,d)/wt,v=acum(e.id,m,d),pv=work(m,d)/wt,x=f>=pv*1.1&&f>0?'🚀':f>=pv?'👍':'😕';return `<li><span>${v||f?x:'⏳'} ${esc(e.nome)}</span><b class="num">${fmt(v)} m · ${pct(f)}</b><div class="bar"><i style="width:${Math.min(100,f*100)}%;background:${f>=pv?'var(--good)':'var(--rust)'}"></i></div><small>${esc(e.obra)} · previsto até a data: ${pct(pv)}</small></li>`}).join('')||'<li class="empty">Cadastre equipes em Equipes e metas.</li>';
   const rr=[...S.rdo].filter(x=>x.txt).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,3);
   $('rdoMini').innerHTML=rr.map(x=>`<li><span>${esc(eqName(x.eq))}</span><span class="num note">${parse(x.data).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span><small>${esc(x.txt)}</small></li>`).join('')||'<li class="empty">Nenhum RDO registrado.</li>';
   $('sampleBar').hidden=!hasSample();
@@ -514,7 +505,6 @@ function renderAb(){
     `</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td class="r num" data-l="Litros">${fmt(lit)}</td><td></td><td class="r num" data-l="Valor">${brl(val)}</td><td></td><td></td></tr></tfoot>`:'<tbody><tr><td class="empty">Nenhum abastecimento neste mês.</td></tr></tbody>';
 }
 $('aTab').onclick=e=>{const b=e.target.closest('[data-ad]');if(!b)return;if(b.dataset.c){S.abast=S.abast.filter(x=>x.id!==b.dataset.ad);save();if(cloud)api({action:'del',table:'abast',id:b.dataset.ad});render()}else{b.dataset.c=1;b.textContent='Confirmar'}};
-$('cal').onclick=e=>{const b=e.target.closest('button[data-d]');if(b){dia=b.dataset.d;$('dia').value=dia;render()}};
 const OLD_SEED={ben:[36,30,0,28,0,0,32,34],eq2:[0,22,31,0,0,0,26,30],dim:[30,35,0,40,0,0,29,33]};
 const OLD_TXT=['Executou 34 m de rede PEAD e reaterro da vala.','Troca de ramal e recomposição de calçada. Chuva leve à tarde.','Sem avanço por causa da chuva; limpeza e organização da frente.'];
 const oldSeedKeys=()=>Object.entries(OLD_SEED).flatMap(([k,v])=>v.map((n,i)=>[k+'|2026-12-'+pad(i+1),n]).filter(([key,n])=>n&&Number(S.prod[key])===n).map(([key])=>key));
@@ -589,7 +579,7 @@ function route(){const v=views[location.hash.slice(1)]?location.hash.slice(1):'p
   document.querySelectorAll('.view').forEach(s=>s.hidden=!views[v].includes(s.id));
   document.querySelectorAll('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)||a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
   document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(v==='painel')drawChart()}
+  if(v==='painel')document.querySelectorAll('#ocards svg').forEach(drawObra)}
 function render(){fillSelects();rdoBox();fillAb();renderPainel();renderGrid();renderRdo();renderAb();renderEq()}
 addEventListener('hashchange',route);
 if(cloud){S.rdo=S.rdo.filter(x=>x.c&&!x.ex);S.abast=S.abast.filter(a=>!a.ex);S.prod={};S.sample=false;syncMsg();pull();setInterval(pull,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
