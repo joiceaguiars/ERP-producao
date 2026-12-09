@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central de Obras ERP</title>
+<meta name="claude:search" content="Painel de controle de obras de saneamento com saudação, ilustração de obra e cartões em terracota e verde. A equipe lança os metros executados por dia, acompanha a meta diária e mensal, vê o ranking com medalhas e registra o RDO. Lembra uma central de organização pessoal aplicada a controle de produção de obra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool, warm and calm
+   IDEA a site office notebook: cream paper, terracotta frame, green field cards
+   PICTURE a layered illustrated trench scene with pipe and excavator in the greeting card
+   COLOUR cream ground, terracotta (ERP orange) lead, deep green support, gold for medals
+   TYPE Fraunces display + Instrument Sans text
+   LAYOUT sidebar + greeting band, then three cards, then three lists; phone stacks with top nav */
+:root{color-scheme:light dark;--bg:light-dark(#f3ebde,#17130f);--frame:light-dark(#b4532a,#5a2a16);--card:light-dark(#fbf7f0,#221c16);--line:light-dark(#e6dccb,#3a3027);--ink:light-dark(#2a2018,#f1e8da);--mute:light-dark(#7c6d5c,#b4a590);--rust:light-dark(#b4532a,#c9663b);--green:light-dark(#2f4a36,#36553f);--good:light-dark(#3f7a4a,#7fc08a);--bad:light-dark(#b4532a,#e08a62);--soft:light-dark(#efe5d4,#2d251d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--frame);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;padding:clamp(6px,1.6vw,18px)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0;line-height:1.08}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{background:var(--bg);border-radius:18px;display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100svh - 36px);overflow:hidden}
+.side{border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--rust);color:#fff;display:grid;place-items:center;font:600 15px Fraunces,serif}
+.brand b{font-family:Fraunces,serif;font-size:19px;display:block;line-height:1}
+.brand small{color:var(--mute);font-size:13px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;min-height:44px}
+.nav a:hover{background:var(--soft)}
+.nav a[aria-current=page]{background:var(--rust);color:#fff}
+.nav svg{width:18px;height:18px;flex:none}
+.sidefoot{margin-top:auto;font-size:13px;color:var(--mute)}
+main{padding:clamp(14px,2.4vw,28px);display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{font-size:19px}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.pill{font-size:13px;color:var(--mute);background:var(--soft);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;min-height:44px}
+.btn.pri{background:var(--rust);border-color:var(--rust);color:#fff}
+.btn:hover{border-color:var(--rust)}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px;min-height:44px}
+label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.view[hidden]{display:none}
+.note{font-size:13px;color:var(--mute)}
+.sample{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:8px 14px;font-size:14px}
+.sample button{border:0;background:none;color:var(--rust);text-decoration:underline;padding:6px}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:1px solid var(--line);padding:14px}.nav{flex-direction:row;overflow-x:auto}.nav a{flex:none}.sidefoot{display:none}}
+</style>
+<div class="app">
+<aside class="side">
+  <div class="brand"><div class="logo">ERP</div><div><b>Central de Obras</b><small>Locação e Saneamento</small></div></div>
+  <nav class="nav" aria-label="Seções">
+    <a href="#painel" data-v="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Painel</a>
+    <a href="#producao" data-v="producao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 13h2M14 13h2M8 17h2"/></svg>Produção diária</a>
+    <a href="#rdo" data-v="rdo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>RDO</a>
+    <a href="#equipes" data-v="equipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.2 4.7 2 5.5 5"/></svg>Equipes e metas</a>
+  </nav>
+  <div class="sidefoot">Os dados ficam salvos neste navegador. Faça backup em Equipes e metas.</div>
+</aside>
+<main>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.hero .txt{padding:22px 24px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.hero h1{font-size:clamp(30px,3.6vw,44px)}
+.hero h1 i{font-weight:500}
+.hero p{margin:0;color:var(--mute);max-width:46ch}
+.hero .ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:6px}
+.scene{min-height:200px;position:relative}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.scene{min-height:150px;order:-1}}
+</style>
+<section class="view" id="v-painel">
+<div class="hero">
+  <div class="txt">
+    <h1 id="greet">Bom dia, <i>equipe ERP</i></h1>
+    <p id="greetSub">Resumo da produção de hoje nas frentes de obra.</p>
+    <div class="ctl"><label>Dia do relatório<input type="date" id="dia"></label><a class="btn pri" href="#producao" style="text-decoration:none;display:inline-flex;align-items:center">Lançar produção</a></div>
+  </div>
+  <div class="scene" aria-hidden="true"><svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMax slice">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d9b0"/><stop offset="1" stop-color="#f3e6cf"/></linearGradient></defs>
+    <rect width="600" height="260" fill="url(#sky)"/>
+    <circle cx="470" cy="70" r="34" fill="#f2b56b"/>
+    <path d="M0 150 Q80 100 170 130 T340 110 T520 120 T600 105 V260 H0Z" fill="#a7b28d"/>
+    <path d="M0 175 Q120 140 240 165 T460 150 T600 160 V260 H0Z" fill="#6f8a5c"/>
+    <g fill="#3e5a3d"><path d="M60 170 l10-38 10 38z"/><path d="M85 172 l13-50 13 50z"/><path d="M540 160 l11-42 11 42z"/><path d="M515 163 l9-32 9 32z"/></g>
+    <path d="M0 200 Q150 185 300 198 T600 192 V260 H0Z" fill="#c98a52"/>
+    <path d="M60 214 H560 L548 236 H72Z" fill="#6b3f22"/>
+    <rect x="80" y="219" width="470" height="9" rx="4.5" fill="#2f4a36"/><rect x="80" y="219" width="470" height="3" rx="1.5" fill="#5f8366"/>
+    <g fill="#e9a03b"><rect x="120" y="205" width="8" height="10"/><rect x="250" y="205" width="8" height="10"/><rect x="380" y="205" width="8" height="10"/></g>
+    <g transform="translate(330 150)">
+      <rect x="0" y="30" width="96" height="22" rx="6" fill="#2a2018"/><circle cx="14" cy="52" r="9" fill="#3a3027"/><circle cx="82" cy="52" r="9" fill="#3a3027"/><rect x="6" y="46" width="84" height="12" rx="6" fill="#4a3d31"/>
+      <rect x="10" y="0" width="52" height="32" rx="5" fill="#e07b2f"/><rect x="16" y="5" width="22" height="16" rx="2" fill="#f6e2c4"/><rect x="10" y="26" width="52" height="6" fill="#b55d20"/>
+      <path d="M60 12 L120 -18 L126 -10 L68 22Z" fill="#e07b2f"/><path d="M120 -18 L150 20 L142 24 L116 -8Z" fill="#c4661f"/>
+      <path d="M138 18 l22 4 -4 18 -24 -6z" fill="#4a3d31"/>
+    </g>
+    <path d="M488 214 q20 -26 50 -16 l10 16z" fill="#8a5530"/>
+  </svg></div>
+</div>
+</section>
+<script>/* placeholder to keep order */</script>
+
+<style>
+.row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+.dark{color:#fff;border:0}
+.dark h3,.dark .big{color:#fff}
+.dark .pill{background:rgba(255,255,255,.16);color:#fff}
+.c-rust{background:var(--rust)}.c-green{background:var(--green)}
+.big{font:600 clamp(40px,5vw,58px)/1 Fraunces,serif;letter-spacing:-.02em}
+.big small{font:500 18px "Instrument Sans",sans-serif;opacity:.85}
+.kv{display:grid;grid-template-columns:auto auto;gap:4px 14px;margin-top:14px;font-size:14px;justify-content:start}
+.kv span{opacity:.82}
+.meter{height:8px;border-radius:9px;background:rgba(255,255,255,.22);margin-top:14px;overflow:hidden}
+.meter i{display:block;height:100%;background:#fff;border-radius:9px}
+.fig{position:relative;min-height:190px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px}
+.cal b{color:var(--mute);font-weight:500;padding-bottom:2px}
+.cal button{border:0;border-radius:8px;aspect-ratio:1;background:var(--soft);font-size:13px;padding:0;min-height:30px}
+.cal .ok{background:color-mix(in srgb,var(--good) 28%,var(--card))}
+.cal .low{background:color-mix(in srgb,var(--bad) 30%,var(--card))}
+.cal .off{background:none;color:var(--mute)}
+.cal .sel{outline:2px solid var(--ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media(max-width:1100px){.row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row3>.cal-card{grid-column:1/-1}}
+@media(max-width:600px){.row3{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-painel2">
+<div class="row3">
+  <div class="card dark c-rust">
+    <div class="chead"><h3>Produção do dia</h3><span class="pill" id="dLbl"></span></div>
+    <div class="big num" id="dTot">0 <small>m</small></div>
+    <div class="meter"><i id="dBar" style="width:0"></i></div>
+    <div class="kv"><span>Meta do dia</span><b class="num" id="dMeta"></b><span>Equipes que bateram</span><b class="num" id="dHit"></b></div>
+  </div>
+  <div class="card dark c-green">
+    <div class="chead"><h3 id="mTitle">Acumulado do mês</h3><span class="pill num" id="mPct"></span></div>
+    <div class="fig" id="mFig"><svg id="mSvg"></svg></div>
+    <div class="kv"><span>Produzido</span><b class="num" id="mTot"></b><span>Meta do mês</span><b class="num" id="mMeta"></b></div>
+  </div>
+  <div class="card cal-card">
+    <div class="chead"><h3 id="calT">Calendário</h3></div>
+    <div class="cal" id="cal"></div>
+    <div class="legend"><span><i style="background:color-mix(in srgb,var(--good) 28%,var(--card))"></i>Meta batida</span><span><i style="background:color-mix(in srgb,var(--bad) 30%,var(--card))"></i>Abaixo da meta</span><span><i style="background:var(--soft)"></i>Sem lançamento</span></div>
+  </div>
+</div>
+</section>
+
+<style>
+.row3b{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:18px}
+.medals{display:flex;flex-direction:column;gap:16px}
+.mrow h4{margin:0 0 8px;font:600 15px "Instrument Sans",sans-serif;color:var(--mute)}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.podium svg{width:54px;height:66px;display:block;margin:0 auto 4px}
+.podium b{display:block;font-size:14px}
+.podium span{font-size:13px;color:var(--mute)}
+.list{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px}
+.list .bar{grid-column:1/-1;height:6px;border-radius:6px;background:var(--soft);overflow:hidden}
+.list .bar i{display:block;height:100%;border-radius:6px}
+.list small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.empty{color:var(--mute);font-size:14px;padding:8px 0}
+@media(max-width:1100px){.row3b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row3b>:first-child{grid-column:1/-1}}
+@media(max-width:600px){.row3b{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-painel3">
+<div class="row3b">
+  <div class="card"><div class="chead"><h3>Ranking do mês</h3><span class="pill">pelo acumulado</span></div><div class="medals" id="rank"></div></div>
+  <div class="card"><div class="chead"><h3>Equipes no dia</h3></div><ul class="list" id="eqDia"></ul></div>
+  <div class="card"><div class="chead"><h3>Últimos RDOs</h3><a href="#rdo" class="pill" style="text-decoration:none">ver todos</a></div><ul class="list" id="rdoMini"></ul></div>
+</div>
+<div class="sample" id="sampleBar" hidden><span>Lançamentos de 1 a 8/12 são dados de exemplo para você ver o painel funcionando.</span><button id="clearSample">Apagar exemplo</button></div>
+</section>
+
+<style>
+.gridwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table.g{border-collapse:collapse;font-size:14px}
+.g th,.g td{border-bottom:1px solid var(--line);padding:0;text-align:center}
+.g thead th{font-weight:500;color:var(--mute);padding:6px 2px;font-size:12px;background:var(--soft)}
+.g thead th b{display:block;color:var(--ink);font-size:14px}
+.g .nm{text-align:left;padding:8px 12px;position:sticky;left:0;background:var(--card);min-width:190px;font-weight:600}
+.g .ob td{background:var(--soft);text-align:left;padding:8px 12px;font-family:Fraunces,serif;font-weight:600}
+.g input{width:46px;border:0;border-radius:0;background:none;text-align:center;padding:10px 2px;min-height:40px;font-size:15px}
+.g td.ok{background:color-mix(in srgb,var(--good) 22%,var(--card))}
+.g td.low{background:color-mix(in srgb,var(--bad) 24%,var(--card))}
+.g td.we{background:color-mix(in srgb,var(--mute) 10%,var(--card))}
+.g .tot{font-weight:600;padding:0 12px}
+.tools{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+</style>
+<section class="view" id="v-producao" hidden>
+<div class="card">
+  <div class="chead"><h2 style="font-size:30px">Produção diária</h2><div class="tools"><label>Mês<input type="month" id="mes"></label></div></div>
+  <p class="note" style="margin:0 0 12px">Digite os metros executados por equipe em cada dia. Verde: bateu a meta diária. Terracota: abaixo da meta. Salva sozinho.</p>
+  <div class="gridwrap"><table class="g" id="grid"></table></div>
+</div>
+</section>
+
+<style>
+.rdo{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
+.form{display:flex;flex-direction:column;gap:12px}
+.form textarea{min-height:120px;resize:vertical}
+.rlist{display:flex;flex-direction:column;gap:10px}
+.ritem{border-left:3px solid var(--rust);padding:6px 0 6px 12px}
+.ritem header{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.ritem p{margin:4px 0 0;white-space:pre-wrap}
+.x{border:0;background:none;color:var(--mute);padding:4px 8px;min-height:32px}
+.x:hover{color:var(--rust)}
+@media(max-width:760px){.rdo{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-rdo" hidden>
+<div class="rdo">
+  <form class="card form" id="rdoForm">
+    <h2 style="font-size:28px">Novo RDO</h2>
+    <label>Data<input type="date" id="rData" required></label>
+    <label>Equipe<select id="rEq"></select></label>
+    <label>Metragem do dia (m)<input type="number" id="rM" min="0" step="0.1" inputmode="decimal"></label>
+    <label>Atividades e ocorrências<textarea id="rTxt" required placeholder="Ex.: executou 30 m de rede PEAD, chuva no fim da tarde"></textarea></label>
+    <button class="btn pri" type="submit">Salvar RDO</button>
+    <p class="note" style="margin:0">A metragem informada aqui também entra na produção diária da equipe.</p>
+  </form>
+  <div class="card"><div class="chead"><h2 style="font-size:28px">Registros</h2><select id="rFilt" aria-label="Filtrar por equipe"></select></div><div class="rlist" id="rList"></div></div>
+</div>
+</section>
+
+<style>
+.obras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
+.eqr{display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px;align-items:center;margin-bottom:8px}
+.cfg{display:flex;gap:18px;flex-wrap:wrap;align-items:end}
+.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);min-height:44px}
+.chk input{min-height:auto;width:18px;height:18px}
+textarea.bk{width:100%;min-height:90px;font-size:13px}
+</style>
+<section class="view" id="v-equipes" hidden>
+<div class="obras" id="obras"></div>
+<div class="card" style="margin-top:18px">
+  <div class="chead"><h3>Configurações</h3></div>
+  <div class="cfg">
+    <label class="chk"><input type="checkbox" id="sab">Sábado conta como dia de trabalho</label>
+    <label>Feriados do mês (dias separados por vírgula)<input id="fer" placeholder="Ex.: 25"></label>
+    <button class="btn" id="addObra">Adicionar obra</button>
+  </div>
+</div>
+<div class="card" style="margin-top:18px">
+  <div class="chead"><h3>Backup dos dados</h3></div>
+  <p class="note" style="margin-top:0">Os dados ficam no navegador deste aparelho. Baixe ou copie o backup para guardar ou levar para outro aparelho, e restaure pelo arquivo.</p>
+  <div class="cfg"><button class="btn" id="bkDown">Baixar backup</button><button class="btn" id="bkCopy">Copiar backup</button><label>Restaurar backup<input type="file" id="bkFile" accept=".json,application/json"></label></div>
+  <p class="note" id="bkMsg"></p>
+</div>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const KEY='erp-central-obras-v1';
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(Math.round(n*10)/10).toLocaleString('pt-BR');
+const uid=()=>Math.random().toString(36).slice(2,9);
+const $=id=>document.getElementById(id);
+const today=new Date();
+function seed(){
+  const s={obras:[{id:'ib',nome:'Ilha Bela',equipes:[{id:'ben',nome:'Benício',meta:30},{id:'eq2',nome:'Equipe 2',meta:30}]},{id:'sa',nome:'DIM Santo Amaro',equipes:[{id:'dim',nome:'DIM Santo Amaro',meta:30}]}],prod:{},rdo:[],sab:false,fer:{},sample:true};
+  const vals={ben:[36,30,0,28,0,0,32,34],eq2:[0,22,31,0,0,0,26,30],dim:[30,35,0,40,0,0,29,33]};
+  for(const k in vals)vals[k].forEach((v,i)=>{if(v)s.prod[k+'|2026-12-'+pad(i+1)]=v});
+  s.rdo=[{id:uid(),data:'2026-12-08',eq:'ben',m:34,txt:'Executou 34 m de rede PEAD e reaterro da vala.'},{id:uid(),data:'2026-12-08',eq:'dim',m:33,txt:'Troca de ramal e recomposição de calçada. Chuva leve à tarde.'},{id:uid(),data:'2026-12-03',eq:'ben',m:0,txt:'Sem avanço por causa da chuva; limpeza e organização da frente.'}];
+  return s;
+}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.obras)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const allEq=()=>S.obras.flatMap(o=>o.equipes.map(e=>({...e,obra:o.nome,oid:o.id})));
+const eqName=id=>{const e=allEq().find(x=>x.id===id);return e?e.nome:'Equipe removida'};
+const P=(id,d)=>Number(S.prod[id+'|'+d])||0;
+const mk=d=>d.slice(0,7);
+function isWork(dt){const w=dt.getDay();if(w===0)return false;if(w===6&&!S.sab)return false;const f=(S.fer[mk(ymd(dt))]||'').split(',').map(x=>parseInt(x)).filter(Boolean);return !f.includes(dt.getDate())}
+function monthDays(m){const[y,mm]=m.split('-').map(Number);const n=new Date(y,mm,0).getDate();return Array.from({length:n},(_,i)=>new Date(y,mm-1,i+1))}
+const work=(m,upto)=>monthDays(m).filter(d=>isWork(d)&&(!upto||d<=upto)).length;
+const acum=(id,m,upto)=>monthDays(m).reduce((a,d)=>a+((!upto||d<=upto)?P(id,ymd(d)):0),0);
+
+let dia=ymd(today);
+$('dia').value=dia;
+$('dia').onchange=e=>{if(e.target.value){dia=e.target.value;render()}};
+
+function medal(k){const c=[['#c9a227','#f3d36b','#7a5c00'],['#9e9e9e','#e6e6e6','#4d4d4d'],['#b06a2c','#e6a46a','#5c3210']][k];
+  return `<svg viewBox="0 0 54 66"><path d="M14 30 L22 36 L16 64 L11 58 L5 63Z" fill="#8e1b1b"/><path d="M40 30 L32 36 L38 64 L43 58 L49 63Z" fill="#a52a2a"/><circle cx="27" cy="22" r="20" fill="${c[0]}"/><circle cx="27" cy="22" r="15.5" fill="${c[1]}"/><text x="27" y="29" text-anchor="middle" font-family="Fraunces,serif" font-weight="600" font-size="20" fill="${c[2]}">${k+1}</text></svg>`}
+
+function drawChart(){
+  const s=$('mSvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const m=mk(dia),days=monthDays(m),eqs=allEq(),mt=eqs.reduce((a,e)=>a+Number(e.meta||0),0),lim=parse(dia);
+  let run=0,mrun=0;const real=[],goal=[];
+  days.forEach(d=>{if(isWork(d))mrun+=mt;goal.push(mrun);run+=eqs.reduce((a,e)=>a+P(e.id,ymd(d)),0);if(d<=lim)real.push(run)});
+  const top=Math.max(mrun,run,1)*1.08,l=8,r=W-8,t=10,b=H-22;
+  const x=i=>l+(r-l)*i/(days.length-1),y=v=>b-(b-t)*v/top;
+  const g=goal.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+  const p=real.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+  const area=real.length?`M${x(0)},${b} L${p.replace(/ /g,' L')} L${x(real.length-1)},${b}Z`:'';
+  const last=real.length?real[real.length-1]:0,li=real.length-1;
+  const ticks=[1,10,20,days.length].map(d=>`<text x="${x(d-1)}" y="${H-4}" font-size="12" fill="rgba(255,255,255,.7)" text-anchor="${d===1?'start':d===days.length?'end':'middle'}">${d}</text>`).join('');
+  s.innerHTML=`<line x1="${l}" x2="${r}" y1="${b}" y2="${b}" stroke="rgba(255,255,255,.35)"/>`+
+   `<polyline points="${g}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="4 4"/>`+
+   (area?`<path d="${area}" fill="rgba(255,255,255,.16)"/><polyline points="${p}" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="${x(li)}" cy="${y(last)}" r="4" fill="#fff"/>`:'')+
+   `<text x="${r}" y="${y(mrun)-6}" text-anchor="end" font-size="12" fill="rgba(255,255,255,.8)">meta ${fmt(mrun)} m</text>`+ticks;
+}
+const ro=new ResizeObserver(drawChart);ro.observe($('mFig'));
+
+function renderPainel(){
+  const d=parse(dia),m=mk(dia),eqs=allEq();
+  const h=today.getHours();$('greet').innerHTML=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+', <i>equipe ERP</i>';
+  $('greetSub').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(isWork(d)?'':' · dia sem expediente previsto');
+  const tot=eqs.reduce((a,e)=>a+P(e.id,dia),0),meta=isWork(d)?eqs.reduce((a,e)=>a+Number(e.meta||0),0):0;
+  $('dLbl').textContent=d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+  $('dTot').innerHTML=fmt(tot)+' <small>m</small>';$('dMeta').textContent=fmt(meta)+' m';
+  $('dBar').style.width=Math.min(100,meta?tot/meta*100:0)+'%';
+  $('dHit').textContent=eqs.filter(e=>P(e.id,dia)>=Number(e.meta)&&P(e.id,dia)>0).length+' de '+eqs.length;
+  const mt=eqs.reduce((a,e)=>a+acum(e.id,m),0),mm=eqs.reduce((a,e)=>a+Number(e.meta||0),0)*work(m);
+  $('mTitle').textContent='Acumulado de '+d.toLocaleDateString('pt-BR',{month:'long'});
+  $('mTot').textContent=fmt(mt)+' m';$('mMeta').textContent=fmt(mm)+' m ('+work(m)+' dias)';$('mPct').textContent=(mm?Math.round(mt/mm*100):0)+'% da meta';
+  drawChart();
+  const days=monthDays(m),off=(days[0].getDay()+6)%7;
+  $('calT').textContent=d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
+  $('cal').innerHTML=['S','T','Q','Q','S','S','D'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(off)+days.map(dd=>{const k=ymd(dd),t=eqs.reduce((a,e)=>a+P(e.id,k),0),mt2=eqs.reduce((a,e)=>a+Number(e.meta||0),0);
+    const c=!isWork(dd)&&!t?'off':!t?'':t>=mt2?'ok':'low';return `<button class="${c}${k===dia?' sel':''}" data-d="${k}" aria-label="${k}">${dd.getDate()}</button>`}).join('');
+  $('rank').innerHTML=S.obras.map(o=>{const r=o.equipes.map(e=>({n:e.nome,v:acum(e.id,m)})).sort((a,b)=>b.v-a.v);
+    return `<div class="mrow"><h4>${esc(o.nome)}</h4><div class="podium">${[0,1,2].map(k=>`<div>${medal(k)}<b>${r[k]?esc(r[k].n):'&nbsp;'}</b><span class="num">${r[k]?fmt(r[k].v)+' m':'—'}</span></div>`).join('')}</div></div>`}).join('');
+  $('eqDia').innerHTML=eqs.map(e=>{const v=P(e.id,dia),mt3=Number(e.meta)||0,pct=mt3?Math.min(100,v/mt3*100):0;return `<li><span>${esc(e.nome)}</span><b class="num">${fmt(v)} / ${fmt(mt3)} m</b><div class="bar"><i style="width:${pct}%;background:${v>=mt3&&v>0?'var(--good)':'var(--rust)'}"></i></div><small>${esc(e.obra)}</small></li>`}).join('')||'<li class="empty">Cadastre equipes em Equipes e metas.</li>';
+  const rr=[...S.rdo].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,3);
+  $('rdoMini').innerHTML=rr.map(x=>`<li><span>${esc(eqName(x.eq))}</span><span class="num note">${parse(x.data).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span><small>${esc(x.txt)}</small></li>`).join('')||'<li class="empty">Nenhum RDO registrado.</li>';
+  $('sampleBar').hidden=!S.sample;
+}
+$('cal').onclick=e=>{const b=e.target.closest('button[data-d]');if(b){dia=b.dataset.d;$('dia').value=dia;render()}};
+$('clearSample').onclick=()=>{S.prod={};S.rdo=[];S.sample=false;save();render()};
+
+let mes=mk(dia);$('mes').value=mes;
+$('mes').onchange=e=>{if(e.target.value){mes=e.target.value;renderGrid()}};
+function renderGrid(){
+  const days=monthDays(mes),wd=['dom','seg','ter','qua','qui','sex','sáb'];
+  let h=`<thead><tr><th class="nm">Equipe</th>${days.map(d=>`<th><b>${d.getDate()}</b>${wd[d.getDay()]}</th>`).join('')}<th class="tot">Total</th><th class="tot">Meta mês</th></tr></thead><tbody>`;
+  S.obras.forEach(o=>{h+=`<tr class="ob"><td colspan="${days.length+3}">${esc(o.nome)}</td></tr>`;
+    o.equipes.forEach(e=>{h+=`<tr><td class="nm">${esc(e.nome)}<div class="note" style="font-weight:400">meta ${fmt(Number(e.meta)||0)} m/dia</div></td>`+days.map(d=>{const k=ymd(d),v=S.prod[e.id+'|'+k];const c=v===undefined||v===''?(isWork(d)?'':'we'):(Number(v)>=Number(e.meta)?'ok':'low');
+      return `<td class="${c}"><input inputmode="decimal" data-k="${e.id}|${k}" value="${v??''}" aria-label="${esc(e.nome)} dia ${d.getDate()}"></td>`}).join('')+`<td class="tot num" id="t-${e.id}">${fmt(acum(e.id,mes))}</td><td class="tot num">${fmt((Number(e.meta)||0)*work(mes))}</td></tr>`})});
+  $('grid').innerHTML=h+'</tbody>';
+}
+$('grid').addEventListener('change',e=>{const i=e.target.closest('input[data-k]');if(!i)return;const v=i.value.replace(',','.').trim();
+  if(v===''||isNaN(Number(v)))delete S.prod[i.dataset.k];else S.prod[i.dataset.k]=Number(v);S.sample=false;save();renderGrid();});
+
+function fillSelects(){const o=allEq().map(e=>`<option value="${e.id}">${esc(e.nome)} · ${esc(e.obra)}</option>`).join('');$('rEq').innerHTML=o;$('rFilt').innerHTML='<option value="">Todas as equipes</option>'+o}
+$('rData').value=dia;
+$('rdoForm').onsubmit=e=>{e.preventDefault();const r={id:uid(),data:$('rData').value,eq:$('rEq').value,m:$('rM').value===''?null:Number($('rM').value),txt:$('rTxt').value.trim()};
+  if(!r.data||!r.txt)return;S.rdo.push(r);if(r.m!==null)S.prod[r.eq+'|'+r.data]=r.m;S.sample=false;save();$('rTxt').value='';$('rM').value='';render()};
+function renderRdo(){const f=$('rFilt').value;const l=S.rdo.filter(x=>!f||x.eq===f).sort((a,b)=>b.data.localeCompare(a.data));
+  $('rList').innerHTML=l.map(x=>`<div class="ritem"><header><span><b style="color:var(--ink)">${esc(eqName(x.eq))}</b> · ${parse(x.data).toLocaleDateString('pt-BR')}${x.m!==null&&x.m!==undefined?' · <span class="num">'+fmt(x.m)+' m</span>':''}</span><button class="x" data-del="${x.id}" aria-label="Excluir registro">Excluir</button></header><p>${esc(x.txt)}</p></div>`).join('')||'<p class="empty">Nenhum registro ainda.</p>'}
+$('rFilt').onchange=renderRdo;
+$('rList').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.c){S.rdo=S.rdo.filter(x=>x.id!==b.dataset.del);save();render()}else{b.dataset.c=1;b.textContent='Confirmar exclusão'}};
+
+function renderEq(){
+  $('obras').innerHTML=S.obras.map(o=>`<div class="card" data-o="${o.id}"><div class="chead"><input value="${esc(o.nome)}" data-f="onome" aria-label="Nome da obra" style="font:600 19px Fraunces,serif;flex:1"><button class="x" data-rmo="${o.id}">Remover obra</button></div>
+   <div class="eqr note"><span>Equipe</span><span>Meta m/dia</span><span></span></div>
+   ${o.equipes.map(e=>`<div class="eqr" data-e="${e.id}"><input value="${esc(e.nome)}" data-f="enome" aria-label="Nome da equipe"><input type="number" min="0" step="0.5" value="${esc(e.meta)}" data-f="emeta" aria-label="Meta diária em metros"><button class="x" data-rme="${e.id}" aria-label="Remover equipe">✕</button></div>`).join('')}
+   <button class="btn" data-adde="${o.id}">Adicionar equipe</button></div>`).join('');
+  $('sab').checked=!!S.sab;$('fer').value=S.fer[mk(dia)]||'';$('fer').previousSibling.textContent='Feriados de '+parse(dia).toLocaleDateString('pt-BR',{month:'long'})+' (dias separados por vírgula)';
+}
+$('obras').addEventListener('change',e=>{const t=e.target,c=t.closest('[data-o]');if(!c)return;const o=S.obras.find(x=>x.id===c.dataset.o);
+  if(t.dataset.f==='onome')o.nome=t.value.trim()||o.nome;else{const r=t.closest('[data-e]'),q=o.equipes.find(x=>x.id===r.dataset.e);if(t.dataset.f==='enome')q.nome=t.value.trim()||q.nome;if(t.dataset.f==='emeta')q.meta=Number(t.value)||0}save();fillSelects();});
+$('obras').addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.adde){S.obras.find(x=>x.id===t.dataset.adde).equipes.push({id:uid(),nome:'Nova equipe',meta:30});save();render()}
+  if(t.dataset.rme||t.dataset.rmo){if(!t.dataset.c){t.dataset.c=1;t.textContent='Confirmar';return}
+    if(t.dataset.rme)S.obras.forEach(o=>o.equipes=o.equipes.filter(x=>x.id!==t.dataset.rme));else S.obras=S.obras.filter(o=>o.id!==t.dataset.rmo);save();render()}});
+$('addObra').onclick=()=>{S.obras.push({id:uid(),nome:'Nova obra',equipes:[{id:uid(),nome:'Equipe 1',meta:30}]});save();render()};
+$('sab').onchange=e=>{S.sab=e.target.checked;save();render()};
+$('fer').onchange=e=>{S.fer[mk(dia)]=e.target.value;save();render()};
+const bk=()=>JSON.stringify(S,null,1);
+$('bkDown').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bk()],{type:'application/json'}));a.download='backup-central-obras-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();$('bkMsg').textContent='Backup gerado. Se o download não começar, use Copiar backup.'}catch(e){$('bkMsg').textContent='Download bloqueado aqui. Use Copiar backup.'}};
+$('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(bk());$('bkMsg').textContent='Backup copiado. Cole num arquivo .json para guardar.'}catch(e){$('bkMsg').textContent='Não foi possível copiar neste navegador.'}};
+$('bkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d.obras)throw 0;S=d;save();render();$('bkMsg').textContent='Backup restaurado.'}).catch(()=>{$('bkMsg').textContent='Arquivo inválido.'})};
+
+const views={painel:['v-painel','v-painel2','v-painel3'],producao:['v-producao'],rdo:['v-rdo'],equipes:['v-equipes']};
+function route(){const v=views[location.hash.slice(1)]?location.hash.slice(1):'painel';
+  document.querySelectorAll('.view').forEach(s=>s.hidden=!views[v].includes(s.id));
+  document.querySelectorAll('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)||a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
+  document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='painel')drawChart()}
+function render(){fillSelects();renderPainel();renderGrid();renderRdo();renderEq()}
+addEventListener('hashchange',route);
+render();route();
+}
+</script>
+</body>
+</html>
