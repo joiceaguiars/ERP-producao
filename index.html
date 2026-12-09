@@ -518,10 +518,12 @@ $('rdoForm').onsubmit=e=>{e.preventDefault();const ts=tiposOf(obraOf($('rEq').va
   const v=P(r.eq,r.data),f=F(r.eq,r.data),x=status(v,f);
   $('rMsg').textContent=`Salvo! ${eqName(r.eq)} em ${parse(r.data).toLocaleDateString('pt-BR')}: ${fmt(v)} m no dia, ${pct(f)} da meta ${x[0]}`;};
 $('goRdo').onclick=()=>{$('rData').value=dia;$('rMsg').textContent=''};
-function renderRdo(){const f=$('rFilt').value;const l=S.rdo.filter(x=>!f||x.eq===f).sort((a,b)=>b.data.localeCompare(a.data));
-  $('rList').innerHTML=l.map(x=>{const tp=x.tipo?tipoName(x.eq,x.tipo)+(x.rocha?' · com rocha':''):'';return `<div class="ritem"><header><span><b style="color:var(--ink)">${esc(eqName(x.eq))}</b> · ${parse(x.data).toLocaleDateString('pt-BR')}${x.m!==null&&x.m!==undefined?' · <span class="num">'+fmt(x.m)+' m</span>':''}${tp?' · rede '+esc(tp):''}</span><button class="x" data-del="${x.id}" aria-label="Excluir registro">Excluir</button></header><p>${esc(x.txt)}</p></div>`}).join('')||'<p class="empty">Nenhum registro ainda.</p>'}
+function renderRdo(){const f=$('rFilt').value;
+  const lg=Object.entries(S.prod).filter(([k,v])=>v!==''&&v!==null&&!isNaN(Number(v))).map(([k,v])=>{const[eq,data]=k.split('|');return{id:'lg:'+k,eq,data,m:Number(v),txt:'Lançamento antigo, feito direto na tela Produção diária (versão anterior do site). Se não for real, exclua.',lg:1}});
+  const l=[...S.rdo,...lg].filter(x=>!f||x.eq===f).sort((a,b)=>b.data.localeCompare(a.data));
+  $('rList').innerHTML=l.map(x=>{const tp=x.tipo?tipoName(x.eq,x.tipo)+(x.rocha?' · com rocha':''):'';return `<div class="ritem"><header><span>${x.lg?'<b style="color:var(--rust)">Antigo · </b>':''}<b style="color:var(--ink)">${esc(eqName(x.eq))}</b> · ${parse(x.data).toLocaleDateString('pt-BR')}${x.m!==null&&x.m!==undefined?' · <span class="num">'+fmt(x.m)+' m</span>':''}${tp?' · rede '+esc(tp):''}</span><button class="x" data-del="${x.id}" aria-label="Excluir registro">Excluir</button></header><p>${esc(x.txt)}</p></div>`}).join('')||'<p class="empty">Nenhum registro ainda.</p>'}
 $('rFilt').onchange=renderRdo;
-$('rList').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.c){S.rdo=S.rdo.filter(x=>x.id!==b.dataset.del);save();render()}else{b.dataset.c=1;b.textContent='Confirmar exclusão (a metragem sai da produção)'}};
+$('rList').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.c){const id=b.dataset.del;if(id.startsWith('lg:'))delete S.prod[id.slice(3)];else S.rdo=S.rdo.filter(x=>x.id!==id);save();render()}else{b.dataset.c=1;b.textContent='Confirmar exclusão (a metragem sai da produção)'}};
 
 function renderEq(){
   $('obras').innerHTML=S.obras.map(o=>{const ts=tiposOf(o);return `<div class="card" data-o="${o.id}"><div class="chead"><input value="${esc(o.nome)}" data-f="onome" aria-label="Nome da obra" style="font:600 19px Fraunces,serif;flex:1"><button class="x" data-rmo="${o.id}">Remover obra</button></div>
