@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Central de Obras ERP</title>
-<meta name="claude:search" content="Painel de controle de obras de saneamento com saudação, ilustração de obra e cartões em terracota e verde. A equipe lança os metros executados por dia, acompanha a meta diária e mensal, vê o ranking com medalhas e registra o RDO. Lembra uma central de organização pessoal aplicada a controle de produção de obra.">
+<meta name="claude:search" content="Painel de controle de obras de saneamento com saudação, ilustração de obra e cartões em branco, laranja e preto. A equipe lança os metros executados por dia, acompanha a meta diária e mensal, vê o ranking com medalhas, registra o RDO e lança os abastecimentos por obra com o valor total no painel. Lembra uma central de organização pessoal aplicada a controle de produção de obra.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday work tool, warm and calm
-   IDEA a site office notebook: cream paper, terracotta frame, green field cards
-   PICTURE a layered illustrated trench scene with pipe and excavator in the greeting card
-   COLOUR cream ground, terracotta (ERP orange) lead, deep green support, gold for medals
+/* VOICE everyday work tool, clean and direct
+   IDEA a site office board in the ERP colours: white paper, orange safety accents, black machinery
+   PICTURE an urban street works scene: open trench with water and sewer pipes, manhole, cones, excavator
+   COLOUR white ground (main), ERP orange (secondary), black (support); green only for "meta batida"
    TYPE Fraunces display + Instrument Sans text
-   LAYOUT sidebar + greeting band, then three cards, then three lists; phone stacks with top nav */
-:root{color-scheme:light dark;--bg:light-dark(#f3ebde,#17130f);--frame:light-dark(#b4532a,#5a2a16);--card:light-dark(#fbf7f0,#221c16);--line:light-dark(#e6dccb,#3a3027);--ink:light-dark(#2a2018,#f1e8da);--mute:light-dark(#7c6d5c,#b4a590);--rust:light-dark(#b4532a,#c9663b);--green:light-dark(#2f4a36,#36553f);--good:light-dark(#3f7a4a,#7fc08a);--bad:light-dark(#b4532a,#e08a62);--soft:light-dark(#efe5d4,#2d251d)}
+   LAYOUT sidebar + greeting band, then cards, fuel summary, lists; phone stacks with top nav */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--frame:light-dark(#111111,#000000);--card:light-dark(#ffffff,#1a1a1a);--line:light-dark(#e7e7e7,#333333);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#6b6b6b,#a8a8a8);--rust:light-dark(#f07a13,#ff8a2a);--green:light-dark(#151515,#000000);--good:light-dark(#2f8a4a,#6fcf8a);--bad:light-dark(#f07a13,#ff9a4a);--soft:light-dark(#f4f4f4,#242424)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -62,8 +62,9 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
   <div class="brand"><div class="logo">ERP</div><div><b>Central de Obras</b><small>Locação e Saneamento</small></div></div>
   <nav class="nav" aria-label="Seções">
     <a href="#painel" data-v="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Painel</a>
+    <a href="#rdo" data-v="rdo" title="Lançar produção do dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Lançar produção (RDO)</a>
     <a href="#producao" data-v="producao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 13h2M14 13h2M8 17h2"/></svg>Produção diária</a>
-    <a href="#rdo" data-v="rdo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>RDO</a>
+    <a href="#abastecimento" data-v="abastecimento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 8h5"/><path d="M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>Abastecimento</a>
     <a href="#equipes" data-v="equipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.2 4.7 2 5.5 5"/></svg>Equipes e metas</a>
   </nav>
   <div class="sidefoot">Os dados ficam salvos neste navegador. Faça backup em Equipes e metas.</div>
@@ -86,26 +87,34 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
   <div class="txt">
     <h1 id="greet">Bom dia, <i>equipe ERP</i></h1>
     <p id="greetSub">Resumo da produção de hoje nas frentes de obra.</p>
-    <div class="ctl"><label>Dia do relatório<input type="date" id="dia"></label><a class="btn pri" href="#producao" style="text-decoration:none;display:inline-flex;align-items:center">Lançar produção</a></div>
+    <div class="ctl"><label>Dia do relatório<input type="date" id="dia"></label><a class="btn pri" href="#rdo" id="goRdo" style="text-decoration:none;display:inline-flex;align-items:center">Lançar produção do dia</a></div>
   </div>
   <div class="scene" aria-hidden="true"><svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMax slice">
-    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d9b0"/><stop offset="1" stop-color="#f3e6cf"/></linearGradient></defs>
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eeeeee"/></linearGradient>
+    <pattern id="win" width="14" height="16" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="7" height="9" fill="#ffffff" opacity=".55"/></pattern>
+    <pattern id="strp" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="16" fill="#f07a13"/><rect x="8" width="8" height="16" fill="#ffffff"/></pattern></defs>
     <rect width="600" height="260" fill="url(#sky)"/>
-    <circle cx="470" cy="70" r="34" fill="#f2b56b"/>
-    <path d="M0 150 Q80 100 170 130 T340 110 T520 120 T600 105 V260 H0Z" fill="#a7b28d"/>
-    <path d="M0 175 Q120 140 240 165 T460 150 T600 160 V260 H0Z" fill="#6f8a5c"/>
-    <g fill="#3e5a3d"><path d="M60 170 l10-38 10 38z"/><path d="M85 172 l13-50 13 50z"/><path d="M540 160 l11-42 11 42z"/><path d="M515 163 l9-32 9 32z"/></g>
-    <path d="M0 200 Q150 185 300 198 T600 192 V260 H0Z" fill="#c98a52"/>
-    <path d="M60 214 H560 L548 236 H72Z" fill="#6b3f22"/>
-    <rect x="80" y="219" width="470" height="9" rx="4.5" fill="#2f4a36"/><rect x="80" y="219" width="470" height="3" rx="1.5" fill="#5f8366"/>
-    <g fill="#e9a03b"><rect x="120" y="205" width="8" height="10"/><rect x="250" y="205" width="8" height="10"/><rect x="380" y="205" width="8" height="10"/></g>
-    <g transform="translate(330 150)">
-      <rect x="0" y="30" width="96" height="22" rx="6" fill="#2a2018"/><circle cx="14" cy="52" r="9" fill="#3a3027"/><circle cx="82" cy="52" r="9" fill="#3a3027"/><rect x="6" y="46" width="84" height="12" rx="6" fill="#4a3d31"/>
-      <rect x="10" y="0" width="52" height="32" rx="5" fill="#e07b2f"/><rect x="16" y="5" width="22" height="16" rx="2" fill="#f6e2c4"/><rect x="10" y="26" width="52" height="6" fill="#b55d20"/>
-      <path d="M60 12 L120 -18 L126 -10 L68 22Z" fill="#e07b2f"/><path d="M120 -18 L150 20 L142 24 L116 -8Z" fill="#c4661f"/>
-      <path d="M138 18 l22 4 -4 18 -24 -6z" fill="#4a3d31"/>
+    <g fill="#d9d9d9"><rect x="0" y="60" width="70" height="120"/><rect x="230" y="40" width="60" height="140"/><rect x="430" y="70" width="80" height="110"/></g>
+    <g><rect x="60" y="90" width="90" height="90" fill="#3a3a3a"/><rect x="60" y="90" width="90" height="90" fill="url(#win)"/>
+    <rect x="150" y="50" width="70" height="130" fill="#1e1e1e"/><rect x="150" y="50" width="70" height="130" fill="url(#win)"/>
+    <rect x="290" y="100" width="60" height="80" fill="#4a4a4a"/><rect x="290" y="100" width="60" height="80" fill="url(#win)"/>
+    <rect x="500" y="80" width="100" height="100" fill="#2a2a2a"/><rect x="500" y="80" width="100" height="100" fill="url(#win)"/></g>
+    <rect x="0" y="178" width="600" height="10" fill="#bdbdbd"/>
+    <rect x="0" y="188" width="600" height="72" fill="#2b2b2b"/>
+    <g fill="#ffffff" opacity=".8"><rect x="20" y="246" width="40" height="4"/><rect x="560" y="246" width="40" height="4"/></g>
+    <path d="M70 200 H520 L506 236 H84Z" fill="#7a5233"/><path d="M84 236 H506 L500 242 H90Z" fill="#5c3c24"/>
+    <rect x="92" y="212" width="410" height="9" rx="4.5" fill="#2f6fb3"/><rect x="92" y="212" width="410" height="3" rx="1.5" fill="#7fb0e0"/>
+    <rect x="92" y="225" width="410" height="9" rx="4.5" fill="#111111"/><rect x="92" y="225" width="410" height="2.5" rx="1.2" fill="#555555"/>
+    <ellipse cx="545" cy="215" rx="22" ry="7" fill="#111111"/><ellipse cx="545" cy="214" rx="17" ry="4.5" fill="#3a3a3a"/>
+    <rect x="60" y="182" width="120" height="16" fill="url(#strp)"/><rect x="60" y="198" width="4" height="10" fill="#111"/><rect x="176" y="198" width="4" height="10" fill="#111"/>
+    <g id="cone"><path d="M30 208 l8 -26 8 26z" fill="#f07a13"/><rect x="33" y="192" width="10" height="4" fill="#ffffff"/><rect x="26" y="206" width="24" height="4" rx="1" fill="#111"/></g>
+    <use href="#cone" x="520" y="-6"/><use href="#cone" x="196" y="0"/>
+    <g transform="translate(330 140)">
+      <rect x="0" y="30" width="96" height="22" rx="6" fill="#111111"/><circle cx="14" cy="52" r="9" fill="#2b2b2b"/><circle cx="82" cy="52" r="9" fill="#2b2b2b"/><rect x="6" y="46" width="84" height="12" rx="6" fill="#333"/>
+      <rect x="10" y="0" width="52" height="32" rx="5" fill="#f07a13"/><rect x="16" y="5" width="22" height="16" rx="2" fill="#e9eef2"/><rect x="10" y="26" width="52" height="6" fill="#c25e0a"/>
+      <path d="M60 12 L120 -18 L126 -10 L68 22Z" fill="#f07a13"/><path d="M120 -18 L150 24 L142 28 L116 -8Z" fill="#c25e0a"/>
+      <path d="M138 22 l22 4 -4 18 -24 -6z" fill="#111111"/>
     </g>
-    <path d="M488 214 q20 -26 50 -16 l10 16z" fill="#8a5530"/>
   </svg></div>
 </div>
 </section>
@@ -158,6 +167,33 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
 </section>
 
 <style>
+.fuel{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.fuel .tot{background:var(--green);color:#fff;border-radius:12px;padding:16px}
+.fuel .tot .big{color:#fff;font-size:clamp(32px,4vw,44px)}
+.fuel .tot .kv{margin-top:10px}
+.obar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-bottom:12px;font-size:15px}
+.obar .bar{grid-column:1/-1;height:10px;border-radius:6px;background:var(--soft);overflow:hidden}
+.obar .bar i{display:block;height:100%;background:var(--rust);border-radius:6px}
+.obar small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:1000px){.fuel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fuel .tot{grid-column:1/-1}}
+@media(max-width:600px){.fuel{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-painel4">
+<div class="card">
+  <div class="chead"><h3 id="fTitle">Abastecimentos do mês</h3><div class="seg" id="fSeg" role="group" aria-label="Filtrar por obra"></div></div>
+  <div class="fuel">
+    <div class="tot"><div class="note" style="color:rgba(255,255,255,.75)">Valor total</div><div class="big num" id="fTot">R$ 0</div>
+      <div class="kv"><span>Litros</span><b class="num" id="fLit"></b><span>Abastecimentos</span><b class="num" id="fQtd"></b><span>Preço médio</span><b class="num" id="fMed"></b></div></div>
+    <div><div class="note" style="margin-bottom:10px">Por obra</div><div id="fObras"></div></div>
+    <div><div class="note" style="margin-bottom:10px">Últimos lançamentos</div><ul class="list" id="fUlt"></ul><a class="btn pri" href="#abastecimento" style="text-decoration:none;display:inline-flex;align-items:center;margin-top:12px">Lançar abastecimento</a></div>
+  </div>
+</div>
+</section>
+
+<style>
 .row3b{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:18px}
 .medals{display:flex;flex-direction:column;gap:16px}
 .mrow h4{margin:0 0 8px;font:600 15px "Instrument Sans",sans-serif;color:var(--mute)}
@@ -180,7 +216,7 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
   <div class="card"><div class="chead"><h3>Equipes no dia</h3></div><ul class="list" id="eqDia"></ul></div>
   <div class="card"><div class="chead"><h3>Últimos RDOs</h3><a href="#rdo" class="pill" style="text-decoration:none">ver todos</a></div><ul class="list" id="rdoMini"></ul></div>
 </div>
-<div class="sample" id="sampleBar" hidden><span>Lançamentos de 1 a 8/12 são dados de exemplo para você ver o painel funcionando.</span><button id="clearSample">Apagar exemplo</button></div>
+<div class="sample" id="sampleBar" hidden><span>Produção, RDOs e abastecimentos de 1 a 8/12 são dados de exemplo para você ver o painel funcionando.</span><button id="clearSample">Apagar exemplo</button></div>
 </section>
 
 <style>
@@ -201,7 +237,7 @@ table.g{border-collapse:collapse;font-size:14px}
 <section class="view" id="v-producao" hidden>
 <div class="card">
   <div class="chead"><h2 style="font-size:30px">Produção diária</h2><div class="tools"><label>Mês<input type="month" id="mes"></label></div></div>
-  <p class="note" style="margin:0 0 12px">Digite os metros executados por equipe em cada dia. Verde: bateu a meta diária. Terracota: abaixo da meta. Salva sozinho.</p>
+  <p class="note" style="margin:0 0 12px">O lançamento do dia a dia é feito em <a href="#rdo" style="color:var(--rust)">RDO</a>. Aqui você confere o mês e pode corrigir algum valor. Verde: bateu a meta diária. Laranja: abaixo da meta. Salva sozinho.</p>
   <div class="gridwrap"><table class="g" id="grid"></table></div>
 </div>
 </section>
@@ -221,15 +257,51 @@ table.g{border-collapse:collapse;font-size:14px}
 <section class="view" id="v-rdo" hidden>
 <div class="rdo">
   <form class="card form" id="rdoForm">
-    <h2 style="font-size:28px">Novo RDO</h2>
-    <label>Data<input type="date" id="rData" required></label>
-    <label>Equipe<select id="rEq"></select></label>
-    <label>Metragem do dia (m)<input type="number" id="rM" min="0" step="0.1" inputmode="decimal"></label>
-    <label>Atividades e ocorrências<textarea id="rTxt" required placeholder="Ex.: executou 30 m de rede PEAD, chuva no fim da tarde"></textarea></label>
-    <button class="btn pri" type="submit">Salvar RDO</button>
-    <p class="note" style="margin:0">A metragem informada aqui também entra na produção diária da equipe.</p>
+    <h2 style="font-size:28px">Lançar produção do dia</h2>
+    <p class="note" style="margin:0">Preencha os 4 campos e toque em Salvar. A metragem vai direto para o painel e para a produção diária.</p>
+    <label>1. Equipe<select id="rEq" required></select></label>
+    <label>2. Data<input type="date" id="rData" required></label>
+    <label>3. Metros executados no dia<input type="number" id="rM" min="0" step="0.1" inputmode="decimal" required placeholder="Ex.: 30" style="font-size:22px;font-weight:600"></label>
+    <label>4. O que foi feito / ocorrências<textarea id="rTxt" placeholder="Ex.: executou 30 m de rede, chuva no fim da tarde"></textarea></label>
+    <button class="btn pri" type="submit" style="font-size:18px;min-height:52px">Salvar</button>
+    <p id="rMsg" role="status" style="margin:0;font-weight:600;color:var(--good)"></p>
   </form>
   <div class="card"><div class="chead"><h2 style="font-size:28px">Registros</h2><select id="rFilt" aria-label="Filtrar por equipe"></select></div><div class="rlist" id="rList"></div></div>
+</div>
+</section>
+
+<style>
+.ab{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+.t th{text-align:left;font-weight:500;color:var(--mute);padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.t .r{text-align:right}
+.t tfoot td{font-weight:600;border-bottom:0}
+.sums{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sums div{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px}
+.sums b{display:block;font-size:18px}
+@media(max-width:1250px){.ab{grid-template-columns:minmax(0,1fr)}.ab .form{max-width:640px}}
+@media(max-width:600px){.t{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7em minmax(0,1fr);column-gap:12px;border:0;padding:3px 0;text-align:right}.stack td>*{grid-column:2}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;grid-row:1/span 4}.stack tfoot td:empty{display:none}}
+</style>
+<section class="view" id="v-abastecimento" hidden>
+<div class="ab">
+  <form class="card form" id="abForm">
+    <h2 style="font-size:28px">Novo abastecimento</h2>
+    <div class="two"><label>Data<input type="date" id="aData" required></label><label>Obra<select id="aObra" required></select></label></div>
+    <label>Veículo / máquina<input id="aVei" list="veiList" placeholder="Ex.: Strada ABC-1D23" required></label><datalist id="veiList"></datalist>
+    <div class="two"><label>Combustível<select id="aComb"><option>Diesel S10</option><option>Diesel S500</option><option>Gasolina</option><option>Etanol</option><option>Arla 32</option></select></label><label>Equipe<select id="aEq"></select></label></div>
+    <div class="two"><label>Litros<input type="number" id="aLit" min="0" step="0.01" inputmode="decimal" required></label><label>Valor total (R$)<input type="number" id="aVal" min="0" step="0.01" inputmode="decimal" required></label></div>
+    <div class="two"><label>Km / horímetro<input type="number" id="aKm" min="0" step="0.1" inputmode="decimal"></label><label>Posto<input id="aPosto"></label></div>
+    <label>Observação<input id="aObs"></label>
+    <p class="note" id="aPreco" style="margin:0"></p>
+    <button class="btn pri" type="submit">Salvar abastecimento</button>
+  </form>
+  <div class="card">
+    <div class="chead"><h2 style="font-size:28px">Lançamentos</h2><div class="tools"><label>Mês<input type="month" id="aMes"></label><label>Obra<select id="aFilt"></select></label></div></div>
+    <div class="sums" id="aSums"></div>
+    <div class="scroll"><table class="t stack" id="aTab"></table></div>
+  </div>
 </div>
 </section>
 
@@ -278,10 +350,19 @@ function seed(){
   const vals={ben:[36,30,0,28,0,0,32,34],eq2:[0,22,31,0,0,0,26,30],dim:[30,35,0,40,0,0,29,33]};
   for(const k in vals)vals[k].forEach((v,i)=>{if(v)s.prod[k+'|2026-12-'+pad(i+1)]=v});
   s.rdo=[{id:uid(),data:'2026-12-08',eq:'ben',m:34,txt:'Executou 34 m de rede PEAD e reaterro da vala.'},{id:uid(),data:'2026-12-08',eq:'dim',m:33,txt:'Troca de ramal e recomposição de calçada. Chuva leve à tarde.'},{id:uid(),data:'2026-12-03',eq:'ben',m:0,txt:'Sem avanço por causa da chuva; limpeza e organização da frente.'}];
+  s.abast=sampleAbast();
   return s;
 }
+function sampleAbast(){return [
+  {id:uid(),data:'2026-12-01',obra:'ib',eq:'ben',vei:'Retroescavadeira JCB',comb:'Diesel S10',lit:80,val:504,km:1250,posto:'Posto Ilhabela',obs:'',ex:1},
+  {id:uid(),data:'2026-12-03',obra:'ib',eq:'eq2',vei:'Strada ABC-1D23',comb:'Gasolina',lit:40,val:254,km:58210,posto:'Posto Ilhabela',obs:'',ex:1},
+  {id:uid(),data:'2026-12-04',obra:'sa',eq:'dim',vei:'Caminhão basculante',comb:'Diesel S10',lit:120,val:744,km:98340,posto:'Posto Santo Amaro',obs:'',ex:1},
+  {id:uid(),data:'2026-12-08',obra:'sa',eq:'dim',vei:'Strada DEF-4G56',comb:'Etanol',lit:35,val:150.5,km:41020,posto:'Posto Santo Amaro',obs:'',ex:1}]}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.obras)S=seed();
+if(!Array.isArray(S.abast))S.abast=S.sample?sampleAbast():[];
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const obName=id=>{const o=S.obras.find(x=>x.id===id);return o?o.nome:'Obra removida'};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const allEq=()=>S.obras.flatMap(o=>o.equipes.map(e=>({...e,obra:o.nome,oid:o.id})));
 const eqName=id=>{const e=allEq().find(x=>x.id===id);return e?e.nome:'Equipe removida'};
@@ -341,9 +422,52 @@ function renderPainel(){
   const rr=[...S.rdo].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,3);
   $('rdoMini').innerHTML=rr.map(x=>`<li><span>${esc(eqName(x.eq))}</span><span class="num note">${parse(x.data).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span><small>${esc(x.txt)}</small></li>`).join('')||'<li class="empty">Nenhum RDO registrado.</li>';
   $('sampleBar').hidden=!S.sample;
+  renderFuelPanel();
 }
+let fObra='';
+function renderFuelPanel(){
+  const m=mk(dia),all=S.abast.filter(a=>mk(a.data)===m);
+  if(fObra&&!S.obras.some(o=>o.id===fObra))fObra='';
+  $('fSeg').innerHTML=[['','Todas'],...S.obras.map(o=>[o.id,o.nome])].map(([id,n])=>`<button type="button" data-fo="${esc(id)}" aria-pressed="${id===fObra}">${esc(n)}</button>`).join('');
+  const l=all.filter(a=>!fObra||a.obra===fObra),val=l.reduce((s,a)=>s+Number(a.val||0),0),lit=l.reduce((s,a)=>s+Number(a.lit||0),0);
+  $('fTitle').textContent='Abastecimentos de '+parse(dia).toLocaleDateString('pt-BR',{month:'long'});
+  $('fTot').textContent=brl(val);$('fLit').textContent=fmt(lit)+' L';$('fQtd').textContent=l.length;$('fMed').textContent=lit?brl(val/lit)+'/L':'—';
+  const tot=all.reduce((s,a)=>s+Number(a.val||0),0)||1;
+  $('fObras').innerHTML=S.obras.map(o=>{const v=all.filter(a=>a.obra===o.id).reduce((s,a)=>s+Number(a.val||0),0),li=all.filter(a=>a.obra===o.id).reduce((s,a)=>s+Number(a.lit||0),0);
+    return `<div class="obar" style="opacity:${!fObra||fObra===o.id?1:.4}"><span>${esc(o.nome)}</span><b class="num">${brl(v)}</b><div class="bar"><i style="width:${v/tot*100}%"></i></div><small>${fmt(li)} L · ${Math.round(v/tot*100)}% do mês</small></div>`}).join('')||'<p class="empty">Nenhuma obra cadastrada.</p>';
+  $('fUlt').innerHTML=[...l].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,3).map(a=>`<li><span>${esc(a.vei)}</span><b class="num">${brl(Number(a.val||0))}</b><small>${parse(a.data).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} · ${esc(obName(a.obra))} · ${fmt(Number(a.lit||0))} L ${esc(a.comb)}</small></li>`).join('')||'<li class="empty">Nenhum abastecimento neste mês.</li>';
+}
+$('fSeg').onclick=e=>{const b=e.target.closest('[data-fo]');if(b){fObra=b.dataset.fo;renderFuelPanel()}};
+
+let aMes=mk(dia);$('aMes').value=aMes;$('aData').value=dia;
+$('aMes').onchange=e=>{if(e.target.value){aMes=e.target.value;renderAb()}};
+function fillAb(){
+  const ob=S.obras.map(o=>`<option value="${esc(o.id)}">${esc(o.nome)}</option>`).join('');
+  const keep=$('aObra').value;$('aObra').innerHTML=ob;if(keep&&S.obras.some(o=>o.id===keep))$('aObra').value=keep;
+  const fk=$('aFilt').value;$('aFilt').innerHTML='<option value="">Todas</option>'+ob;$('aFilt').value=S.obras.some(o=>o.id===fk)?fk:'';
+  fillAbEq();
+  $('veiList').innerHTML=[...new Set(S.abast.map(a=>a.vei))].map(v=>`<option value="${esc(v)}">`).join('');
+}
+function fillAbEq(){const o=S.obras.find(x=>x.id===$('aObra').value);$('aEq').innerHTML='<option value="">Sem equipe</option>'+(o?o.equipes.map(e=>`<option value="${esc(e.id)}">${esc(e.nome)}</option>`).join(''):'')}
+$('aObra').onchange=fillAbEq;
+const preco=()=>{const l=Number($('aLit').value),v=Number($('aVal').value);$('aPreco').textContent=l&&v?'Preço por litro: '+brl(v/l):''};
+$('aLit').oninput=preco;$('aVal').oninput=preco;
+$('abForm').onsubmit=e=>{e.preventDefault();
+  const a={id:uid(),data:$('aData').value,obra:$('aObra').value,eq:$('aEq').value,vei:$('aVei').value.trim(),comb:$('aComb').value,lit:Number($('aLit').value),val:Number($('aVal').value),km:$('aKm').value===''?null:Number($('aKm').value),posto:$('aPosto').value.trim(),obs:$('aObs').value.trim()};
+  if(!a.data||!a.obra||!a.vei)return;S.abast.push(a);save();['aLit','aVal','aKm','aObs'].forEach(i=>$(i).value='');$('aPreco').textContent='';aMes=mk(a.data);$('aMes').value=aMes;render()};
+$('aFilt').onchange=renderAb;
+function renderAb(){
+  const f=$('aFilt').value,l=S.abast.filter(a=>mk(a.data)===aMes&&(!f||a.obra===f)).sort((a,b)=>b.data.localeCompare(a.data));
+  const val=l.reduce((s,a)=>s+Number(a.val||0),0),lit=l.reduce((s,a)=>s+Number(a.lit||0),0);
+  const per=S.obras.filter(o=>!f||o.id===f).map(o=>{const v=l.filter(a=>a.obra===o.id).reduce((s,a)=>s+Number(a.val||0),0);return `<div>${esc(o.nome)}<b class="num">${brl(v)}</b></div>`}).join('');
+  $('aSums').innerHTML=`<div>Total do mês<b class="num">${brl(val)}</b></div><div>Litros<b class="num">${fmt(lit)} L</b></div>`+(f?'':per);
+  $('aTab').innerHTML=l.length?`<thead><tr><th>Data</th><th>Obra</th><th>Veículo</th><th>Combustível</th><th class="r">Litros</th><th class="r">R$/L</th><th class="r">Valor</th><th class="r">Km/hor.</th><th></th></tr></thead><tbody>`+
+    l.map(a=>`<tr><td data-l="Data" class="num">${parse(a.data).toLocaleDateString('pt-BR')}</td><td data-l="Obra">${esc(obName(a.obra))}${a.eq?'<div class="note">'+esc(eqName(a.eq))+'</div>':''}</td><td data-l="Veículo">${esc(a.vei)}${a.posto?'<div class="note">'+esc(a.posto)+'</div>':''}${a.obs?'<div class="note">'+esc(a.obs)+'</div>':''}</td><td data-l="Combustível">${esc(a.comb)}</td><td data-l="Litros" class="r num">${fmt(Number(a.lit||0))}</td><td data-l="R$/L" class="r num">${a.lit?brl(a.val/a.lit):'—'}</td><td data-l="Valor" class="r num"><b>${brl(Number(a.val||0))}</b></td><td data-l="Km/hor." class="r num">${a.km==null?'—':fmt(a.km)}</td><td><button class="x" data-ad="${a.id}">Excluir</button></td></tr>`).join('')+
+    `</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td class="r num" data-l="Litros">${fmt(lit)}</td><td></td><td class="r num" data-l="Valor">${brl(val)}</td><td></td><td></td></tr></tfoot>`:'<tbody><tr><td class="empty">Nenhum abastecimento neste mês.</td></tr></tbody>';
+}
+$('aTab').onclick=e=>{const b=e.target.closest('[data-ad]');if(!b)return;if(b.dataset.c){S.abast=S.abast.filter(x=>x.id!==b.dataset.ad);save();render()}else{b.dataset.c=1;b.textContent='Confirmar'}};
 $('cal').onclick=e=>{const b=e.target.closest('button[data-d]');if(b){dia=b.dataset.d;$('dia').value=dia;render()}};
-$('clearSample').onclick=()=>{S.prod={};S.rdo=[];S.sample=false;save();render()};
+$('clearSample').onclick=()=>{S.prod={};S.rdo=[];S.abast=S.abast.filter(a=>!a.ex);S.sample=false;save();render()};
 
 let mes=mk(dia);$('mes').value=mes;
 $('mes').onchange=e=>{if(e.target.value){mes=e.target.value;renderGrid()}};
@@ -361,7 +485,10 @@ $('grid').addEventListener('change',e=>{const i=e.target.closest('input[data-k]'
 function fillSelects(){const o=allEq().map(e=>`<option value="${e.id}">${esc(e.nome)} · ${esc(e.obra)}</option>`).join('');$('rEq').innerHTML=o;$('rFilt').innerHTML='<option value="">Todas as equipes</option>'+o}
 $('rData').value=dia;
 $('rdoForm').onsubmit=e=>{e.preventDefault();const r={id:uid(),data:$('rData').value,eq:$('rEq').value,m:$('rM').value===''?null:Number($('rM').value),txt:$('rTxt').value.trim()};
-  if(!r.data||!r.txt)return;S.rdo.push(r);if(r.m!==null)S.prod[r.eq+'|'+r.data]=r.m;S.sample=false;save();$('rTxt').value='';$('rM').value='';render()};
+  if(!r.data||!r.eq||r.m===null||isNaN(r.m))return;if(!r.txt)r.txt='Produção do dia: '+fmt(r.m)+' m.';
+  const had=S.prod[r.eq+'|'+r.data]!==undefined;S.rdo.push(r);S.prod[r.eq+'|'+r.data]=r.m;S.sample=false;save();$('rTxt').value='';$('rM').value='';render();
+  $('rMsg').textContent='Salvo: '+eqName(r.eq)+', '+parse(r.data).toLocaleDateString('pt-BR')+', '+fmt(r.m)+' m'+(had?' (substituiu o valor anterior do dia)':'')+'.';};
+$('goRdo').onclick=()=>{$('rData').value=dia;$('rMsg').textContent=''};
 function renderRdo(){const f=$('rFilt').value;const l=S.rdo.filter(x=>!f||x.eq===f).sort((a,b)=>b.data.localeCompare(a.data));
   $('rList').innerHTML=l.map(x=>`<div class="ritem"><header><span><b style="color:var(--ink)">${esc(eqName(x.eq))}</b> · ${parse(x.data).toLocaleDateString('pt-BR')}${x.m!==null&&x.m!==undefined?' · <span class="num">'+fmt(x.m)+' m</span>':''}</span><button class="x" data-del="${x.id}" aria-label="Excluir registro">Excluir</button></header><p>${esc(x.txt)}</p></div>`).join('')||'<p class="empty">Nenhum registro ainda.</p>'}
 $('rFilt').onchange=renderRdo;
@@ -375,7 +502,7 @@ function renderEq(){
   $('sab').checked=!!S.sab;$('fer').value=S.fer[mk(dia)]||'';$('fer').previousSibling.textContent='Feriados de '+parse(dia).toLocaleDateString('pt-BR',{month:'long'})+' (dias separados por vírgula)';
 }
 $('obras').addEventListener('change',e=>{const t=e.target,c=t.closest('[data-o]');if(!c)return;const o=S.obras.find(x=>x.id===c.dataset.o);
-  if(t.dataset.f==='onome')o.nome=t.value.trim()||o.nome;else{const r=t.closest('[data-e]'),q=o.equipes.find(x=>x.id===r.dataset.e);if(t.dataset.f==='enome')q.nome=t.value.trim()||q.nome;if(t.dataset.f==='emeta')q.meta=Number(t.value)||0}save();fillSelects();});
+  if(t.dataset.f==='onome')o.nome=t.value.trim()||o.nome;else{const r=t.closest('[data-e]'),q=o.equipes.find(x=>x.id===r.dataset.e);if(t.dataset.f==='enome')q.nome=t.value.trim()||q.nome;if(t.dataset.f==='emeta')q.meta=Number(t.value)||0}save();fillSelects();fillAb();});
 $('obras').addEventListener('click',e=>{const t=e.target;
   if(t.dataset.adde){S.obras.find(x=>x.id===t.dataset.adde).equipes.push({id:uid(),nome:'Nova equipe',meta:30});save();render()}
   if(t.dataset.rme||t.dataset.rmo){if(!t.dataset.c){t.dataset.c=1;t.textContent='Confirmar';return}
@@ -388,13 +515,13 @@ $('bkDown').onclick=()=>{try{const a=document.createElement('a');a.href=URL.crea
 $('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(bk());$('bkMsg').textContent='Backup copiado. Cole num arquivo .json para guardar.'}catch(e){$('bkMsg').textContent='Não foi possível copiar neste navegador.'}};
 $('bkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d.obras)throw 0;S=d;save();render();$('bkMsg').textContent='Backup restaurado.'}).catch(()=>{$('bkMsg').textContent='Arquivo inválido.'})};
 
-const views={painel:['v-painel','v-painel2','v-painel3'],producao:['v-producao'],rdo:['v-rdo'],equipes:['v-equipes']};
+const views={painel:['v-painel','v-painel2','v-painel4','v-painel3'],producao:['v-producao'],rdo:['v-rdo'],abastecimento:['v-abastecimento'],equipes:['v-equipes']};
 function route(){const v=views[location.hash.slice(1)]?location.hash.slice(1):'painel';
   document.querySelectorAll('.view').forEach(s=>s.hidden=!views[v].includes(s.id));
   document.querySelectorAll('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)||a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
   document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(v==='painel')drawChart()}
-function render(){fillSelects();renderPainel();renderGrid();renderRdo();renderEq()}
+function render(){fillSelects();fillAb();renderPainel();renderGrid();renderRdo();renderAb();renderEq()}
 addEventListener('hashchange',route);
 render();route();
 }
