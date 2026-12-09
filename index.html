@@ -24,6 +24,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--rust);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -139,7 +140,7 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
 </style>
 <section class="view" id="v-painel2">
 <div class="row3">
-  <div class="card dark c-rust">
+  <div class="card dark c-green">
     <div class="chead"><h3>Produção do dia</h3><span class="pill" id="dLbl"></span></div>
     <div class="dtop"><div class="big num" id="dTot">0 <small>m</small></div><div class="face" id="dFace"></div></div>
     <div class="dsub" id="dSub"></div>
@@ -147,10 +148,10 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
     <div id="dObras" class="dobras"></div>
     <div class="dleg">😕 abaixo da meta · 👍 dentro da meta · 🚀 superou a meta · ⏳ sem lançamento</div>
   </div>
-  <div class="card dark c-green">
+  <div class="card dark c-rust">
     <div class="chead"><h3 id="mTitle">Visão geral do mês</h3><span class="pill num" id="mPct"></span></div>
     <div class="fig" id="mFig"><svg id="mSvg"></svg></div>
-    <div class="kv"><span>Meta prevista do mês</span><b class="num" id="mMeta"></b><span>Produzido até agora</span><b class="num" id="mTot"></b><span>Previsto até o dia</span><b class="num" id="mPrev"></b><span>Situação</span><b class="num" id="mSaldo"></b></div>
+    <div class="kv"><span>Meta prevista do mês</span><b class="num" id="mMeta"></b><span>Cumprido até agora</span><b class="num" id="mTot"></b><span>Previsto até o dia</span><b class="num" id="mPrev"></b><span>Situação</span><b class="num" id="mSaldo"></b></div>
   </div>
   <div class="card cal-card">
     <div class="chead"><h3 id="calT">Calendário</h3></div>
@@ -229,7 +230,7 @@ table.g{border-collapse:collapse;font-size:14px}
 <section class="view" id="v-producao" hidden>
 <div class="card">
   <div class="chead"><h2 style="font-size:30px">Produção diária</h2><div class="tools"><label>Mês<input type="month" id="mes"></label></div></div>
-  <p class="note" style="margin:0 0 12px">O lançamento do dia a dia é feito em <a href="#rdo" style="color:var(--rust)">RDO</a>. Aqui você confere o mês e pode corrigir algum valor. Verde: bateu a meta diária. Laranja: abaixo da meta. Salva sozinho.</p>
+  <p class="note" style="margin:0 0 12px">Aqui você confere os metros do mês. Para lançar ou corrigir, use <a href="#rdo" style="color:var(--rust)">Lançar produção (RDO)</a>: exclua o lançamento errado e lance de novo. Verde: bateu a meta do dia. Laranja: abaixo da meta.</p>
   <div class="gridwrap"><table class="g" id="grid"></table></div>
 </div>
 </section>
@@ -250,11 +251,16 @@ table.g{border-collapse:collapse;font-size:14px}
 <div class="rdo">
   <form class="card form" id="rdoForm">
     <h2 style="font-size:28px">Lançar produção do dia</h2>
-    <p class="note" style="margin:0">Preencha os 4 campos e toque em Salvar. A metragem vai direto para o painel e para a produção diária.</p>
-    <label>1. Equipe<select id="rEq" required></select></label>
-    <label>2. Data<input type="date" id="rData" required></label>
-    <label>3. Metros executados no dia<input type="number" id="rM" min="0" step="0.1" inputmode="decimal" required placeholder="Ex.: 30" style="font-size:22px;font-weight:600"></label>
-    <label>4. O que foi feito / ocorrências<textarea id="rTxt" placeholder="Ex.: executou 30 m de rede, chuva no fim da tarde"></textarea></label>
+    <p class="note" style="margin:0">Preencha os campos e toque em Salvar. Se a equipe trabalhou em mais de um tipo de rede no dia, salve um lançamento para cada tipo.</p>
+    <label>Equipe<select id="rEq" required></select></label>
+    <label>Data<input type="date" id="rData" required></label>
+    <div id="rTipoBox" class="form" style="gap:8px">
+      <label>Tipo de rede<select id="rTipo"></select></label>
+      <label class="chk"><input type="checkbox" id="rRocha">Trecho com rocha</label>
+    </div>
+    <label>Metros executados<input type="number" id="rM" min="0" step="0.1" inputmode="decimal" required placeholder="Ex.: 50" style="font-size:22px;font-weight:600"></label>
+    <p id="rMeta" class="note" style="margin:-4px 0 0;font-weight:600;color:var(--ink)"></p>
+    <label>O que foi feito / ocorrências<textarea id="rTxt" placeholder="Ex.: executou 50 m de rede, chuva no fim da tarde"></textarea></label>
     <button class="btn pri" type="submit" style="font-size:18px;min-height:52px">Salvar</button>
     <p id="rMsg" role="status" style="margin:0;font-weight:600;color:var(--good)"></p>
   </form>
@@ -299,7 +305,8 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}
 
 <style>
 .obras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
-.eqr{display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px;align-items:center;margin-bottom:8px}
+.eqr{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:8px;align-items:center;margin-bottom:8px}
+.tpr{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px auto;gap:8px;align-items:center;margin-bottom:6px}
 .cfg{display:flex;gap:18px;flex-wrap:wrap;align-items:end}
 .chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);min-height:44px}
 .chk input{min-height:auto;width:18px;height:18px}
@@ -337,11 +344,14 @@ const fmt=n=>(Math.round(n*10)/10).toLocaleString('pt-BR');
 const uid=()=>Math.random().toString(36).slice(2,9);
 const $=id=>document.getElementById(id);
 const today=new Date();
+const DEF_TIPOS=[['110 mm',65,46],['125 mm',65,46],['180 mm',50,36],['250 mm',46,33],['315 mm',46,33],['355 mm',42,30],['450 mm',40,29]];
+const defTipos=()=>DEF_TIPOS.map(([n,m,mr])=>({id:'t'+n.replace(/\D/g,''),nome:n,m,mr}));
 function seed(){
-  const s={obras:[{id:'ib',nome:'Ilha Bela',equipes:[{id:'ben',nome:'Benício',meta:30},{id:'eq2',nome:'Equipe 2',meta:30}]},{id:'sa',nome:'DIM Santo Amaro',equipes:[{id:'dim',nome:'DIM Santo Amaro',meta:30}]}],prod:{},rdo:[],sab:false,fer:{},sample:true};
-  const vals={ben:[36,30,0,28,0,0,32,34],eq2:[0,22,31,0,0,0,26,30],dim:[30,35,0,40,0,0,29,33]};
-  for(const k in vals)vals[k].forEach((v,i)=>{if(v)s.prod[k+'|2026-12-'+pad(i+1)]=v});
-  s.rdo=[{id:uid(),data:'2026-12-08',eq:'ben',m:34,txt:'Executou 34 m de rede PEAD e reaterro da vala.'},{id:uid(),data:'2026-12-08',eq:'dim',m:33,txt:'Troca de ramal e recomposição de calçada. Chuva leve à tarde.'},{id:uid(),data:'2026-12-03',eq:'ben',m:0,txt:'Sem avanço por causa da chuva; limpeza e organização da frente.'}];
+  const s={v2:1,obras:[{id:'ib',nome:'Ilha Bela',tipos:defTipos(),equipes:[{id:'ben',nome:'Benício',meta:50},{id:'eq2',nome:'Equipe 2',meta:50}]},{id:'sa',nome:'DIM Santo Amaro',equipes:[{id:'dim',nome:'DIM Santo Amaro',meta:30}]}],prod:{},rdo:[],sab:false,fer:{},sample:true,lastTipo:{}};
+  const L=(eq,d,m,tipo,rocha,txt)=>({id:uid(),data:'2026-12-'+pad(d),eq,m,tipo:tipo||null,rocha:!!rocha,txt:txt||'Produção do dia: '+m+' m.',c:1,ex:1});
+  s.rdo=[L('ben',1,52,'t180'),L('ben',2,48,'t180'),L('ben',3,0,'t180',0,'Sem avanço por causa da chuva; limpeza e organização da frente.'),L('ben',4,55,'t180'),L('ben',7,40,'t180'),L('ben',8,38,'t180',1,'Executou 38 m de rede 180 mm em trecho com rocha.'),
+    L('eq2',2,60,'t110'),L('eq2',3,70,'t110'),L('eq2',7,66,'t110'),L('eq2',8,58,'t110'),
+    L('dim',1,30),L('dim',2,35),L('dim',4,40),L('dim',7,29),L('dim',8,33,null,0,'Troca de ramal e recomposição de calçada. Chuva leve à tarde.')];
   s.abast=sampleAbast();
   return s;
 }
@@ -353,17 +363,29 @@ function sampleAbast(){return [
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.obras)S=seed();
 if(!Array.isArray(S.abast))S.abast=S.sample?sampleAbast():[];
+if(!S.v2){(S.rdo||[]).forEach(x=>{x.c=0});const ib=S.obras.find(o=>o.id==='ib'||/ilha/i.test(o.nome));if(ib&&!ib.tipos)ib.tipos=defTipos();S.v2=1}
+S.lastTipo=S.lastTipo||{};S.rdo=S.rdo||[];S.prod=S.prod||{};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const obName=id=>{const o=S.obras.find(x=>x.id===id);return o?o.nome:'Obra removida'};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const allEq=()=>S.obras.flatMap(o=>o.equipes.map(e=>({...e,obra:o.nome,oid:o.id})));
 const eqName=id=>{const e=allEq().find(x=>x.id===id);return e?e.nome:'Equipe removida'};
-const P=(id,d)=>Number(S.prod[id+'|'+d])||0;
+const obraOf=eqId=>S.obras.find(o=>o.equipes.some(e=>e.id===eqId));
+const eqOf=eqId=>allEq().find(e=>e.id===eqId);
+const tiposOf=o=>o&&Array.isArray(o.tipos)&&o.tipos.length?o.tipos:null;
+const tipoName=(eqId,t)=>{const o=obraOf(eqId),x=tiposOf(o)&&o.tipos.find(y=>y.id===t);return x?x.nome:''};
+function metaOf(eqId,tipo,rocha){const o=obraOf(eqId),e=eqOf(eqId),ts=tiposOf(o);if(ts&&tipo){const t=ts.find(x=>x.id===tipo);if(t)return Number(rocha?t.mr:t.m)||1}return Number(e&&e.meta)||1}
+function ents(id,d){const out=[];const lg=S.prod[id+'|'+d];if(lg!==undefined&&lg!==''&&!isNaN(Number(lg)))out.push({m:Number(lg),tipo:null,rocha:false});S.rdo.forEach(x=>{if(x.c&&x.eq===id&&x.data===d)out.push(x)});return out}
+const P=(id,d)=>ents(id,d).reduce((a,x)=>a+Number(x.m||0),0);
+const F=(id,d)=>ents(id,d).reduce((a,x)=>a+Number(x.m||0)/metaOf(id,x.tipo,x.rocha),0);
+const pct=f=>Math.round(f*100)+'%';
+const status=(v,f)=>{if(!v)return['⏳','sem lançamento'];return f<1?['😕','abaixo da meta']:f<=1.1?['👍','dentro da meta']:['🚀','superou a meta']};
 const mk=d=>d.slice(0,7);
 function isWork(dt){const w=dt.getDay();if(w===0)return false;if(w===6&&!S.sab)return false;const f=(S.fer[mk(ymd(dt))]||'').split(',').map(x=>parseInt(x)).filter(Boolean);return !f.includes(dt.getDate())}
 function monthDays(m){const[y,mm]=m.split('-').map(Number);const n=new Date(y,mm,0).getDate();return Array.from({length:n},(_,i)=>new Date(y,mm-1,i+1))}
 const work=(m,upto)=>monthDays(m).filter(d=>isWork(d)&&(!upto||d<=upto)).length;
 const acum=(id,m,upto)=>monthDays(m).reduce((a,d)=>a+((!upto||d<=upto)?P(id,ymd(d)):0),0);
+const acumF=(id,m,upto)=>monthDays(m).reduce((a,d)=>a+((!upto||d<=upto)?F(id,ymd(d)):0),0);
 
 let dia=ymd(today);
 $('dia').value=dia;
@@ -374,10 +396,10 @@ function medal(k){const c=[['#c9a227','#f3d36b','#7a5c00'],['#9e9e9e','#e6e6e6',
 
 function drawChart(){
   const s=$('mSvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
-  const m=mk(dia),days=monthDays(m),eqs=allEq(),mt=eqs.reduce((a,e)=>a+Number(e.meta||0),0),lim=parse(dia);
+  const m=mk(dia),days=monthDays(m),eqs=allEq(),n=eqs.length||1,wt=work(m)||1,lim=parse(dia);
   let run=0,mrun=0;const real=[],goal=[];
-  days.forEach(d=>{if(isWork(d))mrun+=mt;goal.push(mrun);run+=eqs.reduce((a,e)=>a+P(e.id,ymd(d)),0);if(d<=lim)real.push(run)});
-  const top=Math.max(mrun,run,1)*1.08,l=8,r=W-8,t=10,b=H-22;
+  days.forEach(d=>{if(isWork(d))mrun+=1/wt;goal.push(mrun);run+=eqs.reduce((a,e)=>a+F(e.id,ymd(d)),0)/n/wt;if(d<=lim)real.push(run)});
+  const top=Math.max(1,run)*1.08,l=8,r=W-8,t=10,b=H-22;
   const x=i=>l+(r-l)*i/(days.length-1),y=v=>b-(b-t)*v/top;
   const g=goal.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
   const p=real.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
@@ -386,8 +408,8 @@ function drawChart(){
   const ticks=[1,10,20,days.length].map(d=>`<text x="${x(d-1)}" y="${H-4}" font-size="12" fill="rgba(255,255,255,.7)" text-anchor="${d===1?'start':d===days.length?'end':'middle'}">${d}</text>`).join('');
   s.innerHTML=`<line x1="${l}" x2="${r}" y1="${b}" y2="${b}" stroke="rgba(255,255,255,.35)"/>`+
    `<polyline points="${g}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="4 4"/>`+
-   (area?`<path d="${area}" fill="rgba(255,255,255,.16)"/><polyline points="${p}" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="${x(li)}" cy="${y(last)}" r="4" fill="#fff"/>`:'')+
-   `<text x="${r}" y="${y(mrun)-6}" text-anchor="end" font-size="12" fill="rgba(255,255,255,.8)">meta prevista ${fmt(mrun)} m</text>`+ticks;
+   (area?`<path d="${area}" fill="rgba(255,255,255,.16)"/><polyline points="${p}" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="${x(li)}" cy="${y(last)}" r="4" fill="#fff"/><text x="${Math.min(x(li)+8,r-40)}" y="${y(last)-8}" font-size="12" fill="#fff">${pct(last)}</text>`:'')+
+   `<text x="${r}" y="${y(1)-6}" text-anchor="end" font-size="12" fill="rgba(255,255,255,.8)">meta prevista 100%</text>`+ticks;
 }
 const ro=new ResizeObserver(drawChart);ro.observe($('mFig'));
 
@@ -395,30 +417,29 @@ function renderPainel(){
   const d=parse(dia),m=mk(dia),eqs=allEq();
   const h=today.getHours();$('greet').innerHTML=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+', <i>equipe ERP</i>';
   $('greetSub').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(isWork(d)?'':' · dia sem expediente previsto');
-  const st=(v,mt)=>{if(!v)return['⏳','sem lançamento'];if(!mt)return['👍','sem meta no dia'];const p=v/mt;return p<1?['😕','abaixo da meta']:p<=1.1?['👍','dentro da meta']:['🚀','superou a meta']};
-  const work0=isWork(d),tot=eqs.reduce((a,e)=>a+P(e.id,dia),0),meta=work0?eqs.reduce((a,e)=>a+Number(e.meta||0),0):0;
+  const work0=isWork(d),n=eqs.length||1,tot=eqs.reduce((a,e)=>a+P(e.id,dia),0),fd=eqs.reduce((a,e)=>a+F(e.id,dia),0)/n;
   $('dLbl').textContent=d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
-  const gs=st(tot,meta);$('dTot').innerHTML=fmt(tot)+' <small>m</small>';$('dFace').textContent=gs[0];$('dFace').title=gs[1];
-  $('dSub').textContent='Meta do dia '+fmt(meta)+' m · '+gs[1];
-  $('dBar').style.width=Math.min(100,meta?tot/meta*100:0)+'%';
-  $('dObras').innerHTML=S.obras.map(o=>{const v=o.equipes.reduce((a,e)=>a+P(e.id,dia),0),mt=work0?o.equipes.reduce((a,e)=>a+Number(e.meta||0),0):0,x=st(v,mt);
-    return `<div class="dob"><span class="e" role="img" aria-label="${x[1]}">${x[0]}</span><b>${esc(o.nome)}</b><span class="v num">${fmt(v)} / ${fmt(mt)} m</span><span class="st">${x[1]}${mt&&v?' · '+Math.round(v/mt*100)+'%':''}</span></div>`}).join('');
-  const mt=eqs.reduce((a,e)=>a+acum(e.id,m,d),0),mdia=eqs.reduce((a,e)=>a+Number(e.meta||0),0),mm=mdia*work(m),prev=mdia*work(m,d),sal=mt-prev;
+  const gs=status(tot,fd);$('dTot').innerHTML=fmt(tot)+' <small>m</small>';$('dFace').textContent=gs[0];$('dFace').title=gs[1];
+  $('dSub').textContent=(tot?pct(fd)+' da meta do dia · ':'')+gs[1]+(work0?'':' · dia sem expediente previsto');
+  $('dBar').style.width=Math.min(100,fd*100)+'%';
+  $('dObras').innerHTML=S.obras.map(o=>{const q=o.equipes.length||1,v=o.equipes.reduce((a,e)=>a+P(e.id,dia),0),f=o.equipes.reduce((a,e)=>a+F(e.id,dia),0)/q,x=status(v,f);
+    return `<div class="dob"><span class="e" role="img" aria-label="${x[1]}">${x[0]}</span><b>${esc(o.nome)}</b><span class="v num">${fmt(v)} m</span><span class="st">${x[1]}${v?' · '+pct(f)+' da meta':''}</span></div>`}).join('');
+  const wt=work(m)||1,fm=eqs.reduce((a,e)=>a+acumF(e.id,m,d),0)/n/wt,prev=work(m,d)/wt,mtm=eqs.reduce((a,e)=>a+acum(e.id,m,d),0),gap=Math.round((fm-prev)*100);
   $('mTitle').textContent='Visão geral de '+d.toLocaleDateString('pt-BR',{month:'long'});
-  $('mMeta').textContent=fmt(mm)+' m ('+work(m)+' dias)';$('mTot').textContent=fmt(mt)+' m';$('mPrev').textContent=fmt(prev)+' m';
-  $('mSaldo').textContent=sal>=0?'adiantado '+fmt(sal)+' m':'atrasado '+fmt(-sal)+' m';
-  $('mPct').textContent=(mm?Math.round(mt/mm*100):0)+'% da meta prevista';
+  $('mMeta').textContent='100% em '+work(m)+' dias úteis';$('mTot').textContent=pct(fm)+' ('+fmt(mtm)+' m)';$('mPrev').textContent=pct(prev);
+  const pt=k=>k+(k===1?' ponto':' pontos');$('mSaldo').textContent=gap===0?'em dia com a meta':gap>0?'adiantado '+pt(gap):'atrasado '+pt(-gap);
+  $('mPct').textContent=pct(fm)+' da meta prevista';
   drawChart();
   const days=monthDays(m),off=(days[0].getDay()+6)%7;
   $('calT').textContent=d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
-  $('cal').innerHTML=['S','T','Q','Q','S','S','D'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(off)+days.map(dd=>{const k=ymd(dd),t=eqs.reduce((a,e)=>a+P(e.id,k),0),mt2=eqs.reduce((a,e)=>a+Number(e.meta||0),0);
-    const c=!isWork(dd)&&!t?'off':!t?'':t>=mt2?'ok':'low';return `<button class="${c}${k===dia?' sel':''}" data-d="${k}" aria-label="${k}">${dd.getDate()}</button>`}).join('');
-  const cm=ymd(today).slice(0,7);$('rkTitle').textContent='Ranking geral de '+today.toLocaleDateString('pt-BR',{month:'long'});
-  const rk=allEq().map(e=>({n:e.nome,o:e.obra,v:acum(e.id,cm)})).sort((a,b)=>b.v-a.v);
-  $('rank').innerHTML=`<div class="podium">${[0,1,2].map(k=>`<div>${medal(k)}<b>${rk[k]?esc(rk[k].n):'&nbsp;'}</b><span class="num">${rk[k]?fmt(rk[k].v)+' m':'—'}</span>${rk[k]?'<span style="display:block">'+esc(rk[k].o)+'</span>':''}</div>`).join('')}</div>`+
-    (rk.length>3?`<ol class="list" start="4" style="list-style:none">${rk.slice(3).map((r,i)=>`<li><span>${i+4}º ${esc(r.n)} <span class="note">· ${esc(r.o)}</span></span><b class="num">${fmt(r.v)} m</b></li>`).join('')}</ol>`:'');
-  $('eqDia').innerHTML=eqs.map(e=>{const v=P(e.id,dia),mt3=Number(e.meta)||0,pct=mt3?Math.min(100,v/mt3*100):0;return `<li><span>${esc(e.nome)}</span><b class="num">${fmt(v)} / ${fmt(mt3)} m</b><div class="bar"><i style="width:${pct}%;background:${v>=mt3&&v>0?'var(--good)':'var(--rust)'}"></i></div><small>${esc(e.obra)}</small></li>`}).join('')||'<li class="empty">Cadastre equipes em Equipes e metas.</li>';
-  const rr=[...S.rdo].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,3);
+  $('cal').innerHTML=['S','T','Q','Q','S','S','D'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(off)+days.map(dd=>{const k=ymd(dd),t=eqs.reduce((a,e)=>a+P(e.id,k),0),f=eqs.reduce((a,e)=>a+F(e.id,k),0)/n;
+    const c=!isWork(dd)&&!t?'off':!t?'':f>=1?'ok':'low';return `<button class="${c}${k===dia?' sel':''}" data-d="${k}" aria-label="${k}">${dd.getDate()}</button>`}).join('');
+  const cm=ymd(today).slice(0,7),wtd=Math.max(1,work(cm,today));$('rkTitle').textContent='Ranking geral de '+today.toLocaleDateString('pt-BR',{month:'long'});
+  const rk=allEq().map(e=>({n:e.nome,o:e.obra,f:acumF(e.id,cm,today)/wtd,v:acum(e.id,cm)})).sort((a,b)=>b.f-a.f||b.v-a.v);
+  $('rank').innerHTML=`<div class="podium">${[0,1,2].map(k=>`<div>${medal(k)}<b>${rk[k]?esc(rk[k].n):'&nbsp;'}</b><span class="num">${rk[k]?pct(rk[k].f)+' da meta':'—'}</span>${rk[k]?'<span style="display:block">'+fmt(rk[k].v)+' m · '+esc(rk[k].o)+'</span>':''}</div>`).join('')}</div>`+
+    (rk.length>3?`<ol class="list" start="4" style="list-style:none">${rk.slice(3).map((r,i)=>`<li><span>${i+4}º ${esc(r.n)} <span class="note">· ${esc(r.o)}</span></span><b class="num">${pct(r.f)}</b></li>`).join('')}</ol>`:'');
+  $('eqDia').innerHTML=eqs.map(e=>{const v=P(e.id,dia),f=F(e.id,dia),x=status(v,f),tp=[...new Set(ents(e.id,dia).map(y=>tipoName(e.id,y.tipo)+(y.rocha?' rocha':'')).filter(Boolean))].join(', ');return `<li><span>${x[0]} ${esc(e.nome)}</span><b class="num">${fmt(v)} m · ${pct(f)}</b><div class="bar"><i style="width:${Math.min(100,f*100)}%;background:${f>=1?'var(--good)':'var(--rust)'}"></i></div><small>${esc(e.obra)}${tp?' · rede '+esc(tp):''}</small></li>`}).join('')||'<li class="empty">Cadastre equipes em Equipes e metas.</li>';
+  const rr=[...S.rdo].filter(x=>x.txt).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,3);
   $('rdoMini').innerHTML=rr.map(x=>`<li><span>${esc(eqName(x.eq))}</span><span class="num note">${parse(x.data).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span><small>${esc(x.txt)}</small></li>`).join('')||'<li class="empty">Nenhum RDO registrado.</li>';
   $('sampleBar').hidden=!S.sample;
   renderFuelPanel();
@@ -465,46 +486,61 @@ function renderAb(){
 }
 $('aTab').onclick=e=>{const b=e.target.closest('[data-ad]');if(!b)return;if(b.dataset.c){S.abast=S.abast.filter(x=>x.id!==b.dataset.ad);save();render()}else{b.dataset.c=1;b.textContent='Confirmar'}};
 $('cal').onclick=e=>{const b=e.target.closest('button[data-d]');if(b){dia=b.dataset.d;$('dia').value=dia;render()}};
-$('clearSample').onclick=()=>{S.prod={};S.rdo=[];S.abast=S.abast.filter(a=>!a.ex);S.sample=false;save();render()};
+$('clearSample').onclick=()=>{S.prod={};S.rdo=S.rdo.filter(x=>x.c&&!x.ex);S.abast=S.abast.filter(a=>!a.ex);S.sample=false;save();render()};
 
 let mes=mk(dia);$('mes').value=mes;
 $('mes').onchange=e=>{if(e.target.value){mes=e.target.value;renderGrid()}};
 function renderGrid(){
-  const days=monthDays(mes),wd=['dom','seg','ter','qua','qui','sex','sáb'];
-  let h=`<thead><tr><th class="nm">Equipe</th>${days.map(d=>`<th><b>${d.getDate()}</b>${wd[d.getDay()]}</th>`).join('')}<th class="tot">Total</th><th class="tot">Meta mês</th></tr></thead><tbody>`;
+  const days=monthDays(mes),wd=['dom','seg','ter','qua','qui','sex','sáb'],wt=work(mes)||1;
+  let h=`<thead><tr><th class="nm">Equipe</th>${days.map(d=>`<th><b>${d.getDate()}</b>${wd[d.getDay()]}</th>`).join('')}<th class="tot">Total</th><th class="tot">% da meta</th></tr></thead><tbody>`;
   S.obras.forEach(o=>{h+=`<tr class="ob"><td colspan="${days.length+3}">${esc(o.nome)}</td></tr>`;
-    o.equipes.forEach(e=>{h+=`<tr><td class="nm">${esc(e.nome)}<div class="note" style="font-weight:400">meta ${fmt(Number(e.meta)||0)} m/dia</div></td>`+days.map(d=>{const k=ymd(d),v=S.prod[e.id+'|'+k];const c=v===undefined||v===''?(isWork(d)?'':'we'):(Number(v)>=Number(e.meta)?'ok':'low');
-      return `<td class="${c}"><input inputmode="decimal" data-k="${e.id}|${k}" value="${v??''}" aria-label="${esc(e.nome)} dia ${d.getDate()}"></td>`}).join('')+`<td class="tot num" id="t-${e.id}">${fmt(acum(e.id,mes))}</td><td class="tot num">${fmt((Number(e.meta)||0)*work(mes))}</td></tr>`})});
+    o.equipes.forEach(e=>{h+=`<tr><td class="nm">${esc(e.nome)}<div class="note" style="font-weight:400">${tiposOf(o)?'meta pelo tipo de rede':'meta '+fmt(Number(e.meta)||0)+' m/dia'}</div></td>`+days.map(d=>{const k=ymd(d),v=P(e.id,k),f=F(e.id,k),has=ents(e.id,k).length;const c=!has?(isWork(d)?'':'we'):(f>=1?'ok':'low');
+      return `<td class="${c} num" style="padding:10px 4px;min-width:46px" title="${has?pct(f)+' da meta':''}">${has?fmt(v):''}</td>`}).join('')+`<td class="tot num">${fmt(acum(e.id,mes))} m</td><td class="tot num">${pct(acumF(e.id,mes)/wt)}</td></tr>`})});
   $('grid').innerHTML=h+'</tbody>';
 }
-$('grid').addEventListener('change',e=>{const i=e.target.closest('input[data-k]');if(!i)return;const v=i.value.replace(',','.').trim();
-  if(v===''||isNaN(Number(v)))delete S.prod[i.dataset.k];else S.prod[i.dataset.k]=Number(v);S.sample=false;save();renderGrid();});
-
 function fillSelects(){const o=allEq().map(e=>`<option value="${e.id}">${esc(e.nome)} · ${esc(e.obra)}</option>`).join('');$('rEq').innerHTML=o;$('rFilt').innerHTML='<option value="">Todas as equipes</option>'+o}
 $('rData').value=dia;
-$('rdoForm').onsubmit=e=>{e.preventDefault();const r={id:uid(),data:$('rData').value,eq:$('rEq').value,m:$('rM').value===''?null:Number($('rM').value),txt:$('rTxt').value.trim()};
-  if(!r.data||!r.eq||r.m===null||isNaN(r.m))return;if(!r.txt)r.txt='Produção do dia: '+fmt(r.m)+' m.';
-  const had=S.prod[r.eq+'|'+r.data]!==undefined;S.rdo.push(r);S.prod[r.eq+'|'+r.data]=r.m;S.sample=false;save();$('rTxt').value='';$('rM').value='';render();
-  $('rMsg').textContent='Salvo: '+eqName(r.eq)+', '+parse(r.data).toLocaleDateString('pt-BR')+', '+fmt(r.m)+' m'+(had?' (substituiu o valor anterior do dia)':'')+'.';};
+function rdoBox(){const eq=$('rEq').value,o=obraOf(eq),ts=tiposOf(o);$('rTipoBox').hidden=!ts;
+  if(ts){const keep=$('rTipo').value;$('rTipo').innerHTML=ts.map(t=>`<option value="${esc(t.id)}">${esc(t.nome)}</option>`).join('');const want=ts.some(t=>t.id===keep)&&keep?keep:S.lastTipo[eq];if(want&&ts.some(t=>t.id===want))$('rTipo').value=want}
+  const mt=metaOf(eq,ts?$('rTipo').value:null,ts&&$('rRocha').checked);$('rMeta').textContent='Meta do dia para esta equipe'+(ts?' neste tipo de rede':'')+': '+fmt(mt)+' m';}
+$('rEq').addEventListener('change',()=>{$('rTipo').value='';rdoBox()});$('rTipo').onchange=rdoBox;$('rRocha').onchange=rdoBox;
+$('rdoForm').onsubmit=e=>{e.preventDefault();const ts=tiposOf(obraOf($('rEq').value));
+  const r={id:uid(),data:$('rData').value,eq:$('rEq').value,m:$('rM').value===''?null:Number($('rM').value),tipo:ts?$('rTipo').value:null,rocha:!!(ts&&$('rRocha').checked),txt:$('rTxt').value.trim(),c:1};
+  if(!r.data||!r.eq||r.m===null||isNaN(r.m))return;if(!r.txt)r.txt='Produção do dia: '+fmt(r.m)+' m'+(r.tipo?' de rede '+tipoName(r.eq,r.tipo)+(r.rocha?' com rocha':''):'')+'.';
+  if(r.tipo)S.lastTipo[r.eq]=r.tipo;S.rdo.push(r);S.sample=false;save();$('rTxt').value='';$('rM').value='';$('rRocha').checked=false;render();
+  const v=P(r.eq,r.data),f=F(r.eq,r.data),x=status(v,f);
+  $('rMsg').textContent=`Salvo! ${eqName(r.eq)} em ${parse(r.data).toLocaleDateString('pt-BR')}: ${fmt(v)} m no dia, ${pct(f)} da meta ${x[0]}`;};
 $('goRdo').onclick=()=>{$('rData').value=dia;$('rMsg').textContent=''};
 function renderRdo(){const f=$('rFilt').value;const l=S.rdo.filter(x=>!f||x.eq===f).sort((a,b)=>b.data.localeCompare(a.data));
-  $('rList').innerHTML=l.map(x=>`<div class="ritem"><header><span><b style="color:var(--ink)">${esc(eqName(x.eq))}</b> · ${parse(x.data).toLocaleDateString('pt-BR')}${x.m!==null&&x.m!==undefined?' · <span class="num">'+fmt(x.m)+' m</span>':''}</span><button class="x" data-del="${x.id}" aria-label="Excluir registro">Excluir</button></header><p>${esc(x.txt)}</p></div>`).join('')||'<p class="empty">Nenhum registro ainda.</p>'}
+  $('rList').innerHTML=l.map(x=>{const tp=x.tipo?tipoName(x.eq,x.tipo)+(x.rocha?' · com rocha':''):'';return `<div class="ritem"><header><span><b style="color:var(--ink)">${esc(eqName(x.eq))}</b> · ${parse(x.data).toLocaleDateString('pt-BR')}${x.m!==null&&x.m!==undefined?' · <span class="num">'+fmt(x.m)+' m</span>':''}${tp?' · rede '+esc(tp):''}</span><button class="x" data-del="${x.id}" aria-label="Excluir registro">Excluir</button></header><p>${esc(x.txt)}</p></div>`}).join('')||'<p class="empty">Nenhum registro ainda.</p>'}
 $('rFilt').onchange=renderRdo;
-$('rList').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.c){S.rdo=S.rdo.filter(x=>x.id!==b.dataset.del);save();render()}else{b.dataset.c=1;b.textContent='Confirmar exclusão'}};
+$('rList').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.c){S.rdo=S.rdo.filter(x=>x.id!==b.dataset.del);save();render()}else{b.dataset.c=1;b.textContent='Confirmar exclusão (a metragem sai da produção)'}};
 
 function renderEq(){
-  $('obras').innerHTML=S.obras.map(o=>`<div class="card" data-o="${o.id}"><div class="chead"><input value="${esc(o.nome)}" data-f="onome" aria-label="Nome da obra" style="font:600 19px Fraunces,serif;flex:1"><button class="x" data-rmo="${o.id}">Remover obra</button></div>
-   <div class="eqr note"><span>Equipe</span><span>Meta m/dia</span><span></span></div>
-   ${o.equipes.map(e=>`<div class="eqr" data-e="${e.id}"><input value="${esc(e.nome)}" data-f="enome" aria-label="Nome da equipe"><input type="number" min="0" step="0.5" value="${esc(e.meta)}" data-f="emeta" aria-label="Meta diária em metros"><button class="x" data-rme="${e.id}" aria-label="Remover equipe">✕</button></div>`).join('')}
-   <button class="btn" data-adde="${o.id}">Adicionar equipe</button></div>`).join('');
+  $('obras').innerHTML=S.obras.map(o=>{const ts=tiposOf(o);return `<div class="card" data-o="${o.id}"><div class="chead"><input value="${esc(o.nome)}" data-f="onome" aria-label="Nome da obra" style="font:600 19px Fraunces,serif;flex:1"><button class="x" data-rmo="${o.id}">Remover obra</button></div>
+   <div class="eqr note"><span>Equipe</span><span>${ts?'':'Meta m/dia'}</span><span></span></div>
+   ${o.equipes.map(e=>`<div class="eqr" data-e="${e.id}"><input value="${esc(e.nome)}" data-f="enome" aria-label="Nome da equipe">${ts?'<span class="note">pelo tipo de rede</span>':`<input type="number" min="0" step="0.5" value="${esc(e.meta)}" data-f="emeta" aria-label="Meta diária em metros">`}<button class="x" data-rme="${e.id}" aria-label="Remover equipe">✕</button></div>`).join('')}
+   <button class="btn" data-adde="${o.id}">Adicionar equipe</button>
+   ${ts?`<h3 style="margin:20px 0 4px;font-size:17px">Meta por tipo de rede (m/dia)</h3><p class="note" style="margin:0 0 8px">Vale para todas as equipes desta obra.</p>
+   <div class="tpr note"><span>Tipo de rede</span><span>Normal</span><span>Com rocha</span><span></span></div>
+   ${ts.map(t=>`<div class="tpr" data-t="${esc(t.id)}"><input value="${esc(t.nome)}" data-f="tnome" aria-label="Tipo de rede"><input type="number" min="0" step="0.5" value="${esc(t.m)}" data-f="tm" aria-label="Meta normal"><input type="number" min="0" step="0.5" value="${esc(t.mr)}" data-f="tmr" aria-label="Meta com rocha"><button class="x" data-rmt="${esc(t.id)}" aria-label="Remover tipo">✕</button></div>`).join('')}
+   <div class="cfg" style="margin-top:8px"><button class="btn" data-addt="${o.id}">Adicionar tipo de rede</button><button class="btn" data-not="${o.id}">Usar meta única</button></div>`
+   :`<div class="cfg" style="margin-top:12px"><button class="btn" data-ust="${o.id}">Usar meta por tipo de rede</button></div>`}</div>`}).join('');
   $('sab').checked=!!S.sab;$('fer').value=S.fer[mk(dia)]||'';$('fer').previousSibling.textContent='Feriados de '+parse(dia).toLocaleDateString('pt-BR',{month:'long'})+' (dias separados por vírgula)';
 }
 $('obras').addEventListener('change',e=>{const t=e.target,c=t.closest('[data-o]');if(!c)return;const o=S.obras.find(x=>x.id===c.dataset.o);
-  if(t.dataset.f==='onome')o.nome=t.value.trim()||o.nome;else{const r=t.closest('[data-e]'),q=o.equipes.find(x=>x.id===r.dataset.e);if(t.dataset.f==='enome')q.nome=t.value.trim()||q.nome;if(t.dataset.f==='emeta')q.meta=Number(t.value)||0}save();fillSelects();fillAb();});
-$('obras').addEventListener('click',e=>{const t=e.target;
-  if(t.dataset.adde){S.obras.find(x=>x.id===t.dataset.adde).equipes.push({id:uid(),nome:'Nova equipe',meta:30});save();render()}
-  if(t.dataset.rme||t.dataset.rmo){if(!t.dataset.c){t.dataset.c=1;t.textContent='Confirmar';return}
-    if(t.dataset.rme)S.obras.forEach(o=>o.equipes=o.equipes.filter(x=>x.id!==t.dataset.rme));else S.obras=S.obras.filter(o=>o.id!==t.dataset.rmo);save();render()}});
+  if(t.dataset.f==='onome')o.nome=t.value.trim()||o.nome;
+  else if(t.closest('[data-t]')){const q=o.tipos.find(x=>x.id===t.closest('[data-t]').dataset.t);if(t.dataset.f==='tnome')q.nome=t.value.trim()||q.nome;if(t.dataset.f==='tm')q.m=Number(t.value)||0;if(t.dataset.f==='tmr')q.mr=Number(t.value)||0}
+  else{const r=t.closest('[data-e]'),q=o.equipes.find(x=>x.id===r.dataset.e);if(t.dataset.f==='enome')q.nome=t.value.trim()||q.nome;if(t.dataset.f==='emeta')q.meta=Number(t.value)||0}
+  save();fillSelects();fillAb();rdoBox();renderPainel();renderGrid();});
+$('obras').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const o=S.obras.find(x=>x.id===(t.dataset.adde||t.dataset.addt||t.dataset.not||t.dataset.ust));
+  if(t.dataset.adde){o.equipes.push({id:uid(),nome:'Nova equipe',meta:30});save();render();return}
+  if(t.dataset.addt){o.tipos.push({id:uid(),nome:'Nova rede',m:50,mr:36});save();render();return}
+  if(t.dataset.ust){o.tipos=defTipos();save();render();return}
+  if(t.dataset.not||t.dataset.rme||t.dataset.rmo||t.dataset.rmt){if(!t.dataset.c){t.dataset.c=1;t.textContent='Confirmar';return}
+    if(t.dataset.not)o.tipos=null;
+    else if(t.dataset.rmt)S.obras.forEach(x=>{if(x.tipos)x.tipos=x.tipos.filter(y=>y.id!==t.dataset.rmt)});
+    else if(t.dataset.rme)S.obras.forEach(x=>x.equipes=x.equipes.filter(y=>y.id!==t.dataset.rme));else S.obras=S.obras.filter(x=>x.id!==t.dataset.rmo);save();render()}});
 $('addObra').onclick=()=>{S.obras.push({id:uid(),nome:'Nova obra',equipes:[{id:uid(),nome:'Equipe 1',meta:30}]});save();render()};
 $('sab').onchange=e=>{S.sab=e.target.checked;save();render()};
 $('fer').onchange=e=>{S.fer[mk(dia)]=e.target.value;save();render()};
@@ -519,7 +555,7 @@ function route(){const v=views[location.hash.slice(1)]?location.hash.slice(1):'p
   document.querySelectorAll('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)||a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
   document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(v==='painel')drawChart()}
-function render(){fillSelects();fillAb();renderPainel();renderGrid();renderRdo();renderAb();renderEq()}
+function render(){fillSelects();rdoBox();fillAb();renderPainel();renderGrid();renderRdo();renderAb();renderEq()}
 addEventListener('hashchange',route);
 render();route();
 }
