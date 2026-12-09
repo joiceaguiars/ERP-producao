@@ -212,7 +212,7 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
 </style>
 <section class="view" id="v-painel3">
 <div class="row3b">
-  <div class="card"><div class="chead"><h3>Ranking do mês</h3><span class="pill">pelo acumulado</span></div><div class="medals" id="rank"></div></div>
+  <div class="card"><div class="chead"><h3>Ranking geral do mês</h3><span class="pill">todas as equipes</span></div><div class="medals" id="rank"></div></div>
   <div class="card"><div class="chead"><h3>Equipes no dia</h3></div><ul class="list" id="eqDia"></ul></div>
   <div class="card"><div class="chead"><h3>Últimos RDOs</h3><a href="#rdo" class="pill" style="text-decoration:none">ver todos</a></div><ul class="list" id="rdoMini"></ul></div>
 </div>
@@ -416,8 +416,9 @@ function renderPainel(){
   $('calT').textContent=d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
   $('cal').innerHTML=['S','T','Q','Q','S','S','D'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(off)+days.map(dd=>{const k=ymd(dd),t=eqs.reduce((a,e)=>a+P(e.id,k),0),mt2=eqs.reduce((a,e)=>a+Number(e.meta||0),0);
     const c=!isWork(dd)&&!t?'off':!t?'':t>=mt2?'ok':'low';return `<button class="${c}${k===dia?' sel':''}" data-d="${k}" aria-label="${k}">${dd.getDate()}</button>`}).join('');
-  $('rank').innerHTML=S.obras.map(o=>{const r=o.equipes.map(e=>({n:e.nome,v:acum(e.id,m)})).sort((a,b)=>b.v-a.v);
-    return `<div class="mrow"><h4>${esc(o.nome)}</h4><div class="podium">${[0,1,2].map(k=>`<div>${medal(k)}<b>${r[k]?esc(r[k].n):'&nbsp;'}</b><span class="num">${r[k]?fmt(r[k].v)+' m':'—'}</span></div>`).join('')}</div></div>`}).join('');
+  const rk=allEq().map(e=>({n:e.nome,o:e.obra,v:acum(e.id,m)})).sort((a,b)=>b.v-a.v);
+  $('rank').innerHTML=`<div class="podium">${[0,1,2].map(k=>`<div>${medal(k)}<b>${rk[k]?esc(rk[k].n):'&nbsp;'}</b><span class="num">${rk[k]?fmt(rk[k].v)+' m':'—'}</span>${rk[k]?'<span style="display:block">'+esc(rk[k].o)+'</span>':''}</div>`).join('')}</div>`+
+    (rk.length>3?`<ol class="list" start="4" style="list-style:none">${rk.slice(3).map((r,i)=>`<li><span>${i+4}º ${esc(r.n)} <span class="note">· ${esc(r.o)}</span></span><b class="num">${fmt(r.v)} m</b></li>`).join('')}</ol>`:'');
   $('eqDia').innerHTML=eqs.map(e=>{const v=P(e.id,dia),mt3=Number(e.meta)||0,pct=mt3?Math.min(100,v/mt3*100):0;return `<li><span>${esc(e.nome)}</span><b class="num">${fmt(v)} / ${fmt(mt3)} m</b><div class="bar"><i style="width:${pct}%;background:${v>=mt3&&v>0?'var(--good)':'var(--rust)'}"></i></div><small>${esc(e.obra)}</small></li>`}).join('')||'<li class="empty">Cadastre equipes em Equipes e metas.</li>';
   const rr=[...S.rdo].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,3);
   $('rdoMini').innerHTML=rr.map(x=>`<li><span>${esc(eqName(x.eq))}</span><span class="num note">${parse(x.data).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span><small>${esc(x.txt)}</small></li>`).join('')||'<li class="empty">Nenhum RDO registrado.</li>';
