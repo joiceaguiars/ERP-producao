@@ -69,7 +69,7 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
     <a href="#abastecimento" data-v="abastecimento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 8h5"/><path d="M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>Abastecimento</a>
     <a href="#equipes" data-v="equipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.2 4.7 2 5.5 5"/></svg>Equipes e metas</a>
   </nav>
-  <div class="sidefoot">Os dados ficam salvos neste navegador. Faça backup em Equipes e metas.</div>
+  <div class="sidefoot" id="sync">Os dados ficam salvos neste navegador. Faça backup em Equipes e metas.</div>
 </aside>
 <main>
 
@@ -209,6 +209,7 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
   <div class="card"><div class="chead"><h3>Equipes no dia</h3></div><ul class="list" id="eqDia"></ul></div>
   <div class="card"><div class="chead"><h3>Últimos RDOs</h3><a href="#rdo" class="pill" style="text-decoration:none">ver todos</a></div><ul class="list" id="rdoMini"></ul></div>
 </div>
+<div class="sample" id="migBar" hidden><span id="migTxt"></span><button id="migGo">Enviar para a planilha</button><button id="migNo">Não enviar</button></div>
 <div class="sample" id="sampleBar" hidden><span>Ainda existem dados de exemplo (produção, RDOs e abastecimentos de 1 a 8/12) misturados aos seus. Apague para ver só os seus lançamentos.</span><button id="clearSample">Apagar exemplo</button></div>
 </section>
 
@@ -370,7 +371,30 @@ if(!S.v2){(S.rdo||[]).forEach(x=>{x.c=0});const ib=S.obras.find(o=>o.id==='ib'||
 S.lastTipo=S.lastTipo||{};S.rdo=S.rdo||[];S.prod=S.prod||{};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const obName=id=>{const o=S.obras.find(x=>x.id===id);return o?o.nome:'Obra removida'};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* ===== Conexão com a planilha do Google (Apps Script). Deixe vazio para guardar só neste navegador. ===== */
+const API_URL='https://script.google.com/macros/s/AKfycbwiyLF3XYs8emsZIYPCB8mRq27kZNcmLUtgdjbgEGxsDhWGrkgmmYVqqLqz83qQhbkKXg/exec';
+const cloud=!!API_URL;
+const cfgOf=()=>JSON.stringify({obras:S.obras,sab:!!S.sab,fer:S.fer||{}});
+let lastCfg=null,cfgTimer=null,pending=0,lastSync=null,syncErr='';
+const LOCAL0=JSON.parse(JSON.stringify(S));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(cloud&&lastCfg!==null){const c=cfgOf();if(c!==lastCfg){lastCfg=c;clearTimeout(cfgTimer);cfgTimer=setTimeout(()=>api({action:'config',config:JSON.parse(c)}),800)}}};
+function syncMsg(){if(!cloud)return;const el=$('sync');el.textContent=syncErr?('⚠️ Sem conexão com a planilha: '+syncErr+'. Tentando de novo...'):pending?'Salvando na planilha...':lastSync?('✔ Conectado à planilha · atualizado às '+lastSync.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})):'Conectando à planilha...';el.style.color=syncErr?'var(--rust)':''}
+function api(body){pending++;syncMsg();return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.erro||'erro');syncErr=''}).catch(e=>{syncErr=String(e.message||e)}).finally(()=>{pending--;syncMsg();if(!pending)pull()})}
+const rdoFrom=x=>({id:String(x.id),data:String(x.data).slice(0,10),eq:String(x.equipe_id),m:Number(x.metros)||0,tipo:x.tipo_id?String(x.tipo_id):null,rocha:x.rocha==='Sim'||x.rocha===true,txt:String(x.descricao||''),c:1});
+const abFrom=x=>({id:String(x.id),data:String(x.data).slice(0,10),obra:String(x.obra_id),eq:x.equipe_id?String(x.equipe_id):'',vei:String(x.veiculo||''),comb:String(x.combustivel||''),lit:Number(x.litros)||0,val:Number(x.valor)||0,km:x.km_horimetro===''||x.km_horimetro==null?null:Number(x.km_horimetro),posto:String(x.posto||''),obs:String(x.observacao||'')});
+function rdoTo(x){const o=obraOf(x.eq);return{id:x.id,data:x.data,equipe_id:x.eq,equipe:eqName(x.eq),obra:o?o.nome:'',tipo_id:x.tipo||'',tipo_rede:x.tipo?tipoName(x.eq,x.tipo):'',rocha:x.rocha?'Sim':'Não',metros:x.m,descricao:x.txt}}
+const abTo=a=>({id:a.id,data:a.data,obra_id:a.obra,obra:obName(a.obra),equipe_id:a.eq||'',equipe:a.eq?eqName(a.eq):'',veiculo:a.vei,combustivel:a.comb,litros:a.lit,valor:a.val,km_horimetro:a.km==null?'':a.km,posto:a.posto,observacao:a.obs});
+function pull(){if(!cloud||pending)return;fetch(API_URL+'?t='+Date.now()).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.erro||'erro');if(pending)return;
+  if(j.config&&j.config.obras){S.obras=j.config.obras;S.sab=!!j.config.sab;S.fer=j.config.fer||{}}
+  S.rdo=(j.rdo||[]).map(rdoFrom);S.abast=(j.abast||[]).map(abFrom);S.prod={};S.sample=false;
+  const first=lastCfg===null;lastCfg=cfgOf();if(first&&!j.config)api({action:'config',config:JSON.parse(lastCfg)});
+  syncErr='';lastSync=new Date();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(first)offerMigration(j);render()}).catch(e=>{syncErr=String(e.message||e);syncMsg()})}
+function localOnly(){const L=LOCAL0;const rd=(L.rdo||[]).filter(x=>x.c&&!x.ex);const lg=Object.entries(L.prod||{}).filter(([k,v])=>v!==''&&v!=null&&!isNaN(Number(v))).map(([k,v])=>{const[eq,data]=k.split('|');return{id:'lg'+k.replace(/\W/g,''),data,eq,m:Number(v),tipo:null,rocha:false,txt:'Lançamento antigo (Produção diária).',c:1}});const ab=(L.abast||[]).filter(a=>!a.ex);return{rdo:[...rd,...lg],abast:ab}}
+function offerMigration(j){let done=false;try{done=localStorage.getItem(KEY+'-migrado')==='1'}catch(e){}const l=localOnly(),ids=new Set([...(j.rdo||[]).map(x=>String(x.id)),...(j.abast||[]).map(x=>String(x.id))]);const rd=l.rdo.filter(x=>!ids.has(x.id)),ab=l.abast.filter(x=>!ids.has(x.id));
+  if(done||(!rd.length&&!ab.length))return;$('migBar').hidden=false;$('migTxt').textContent=`Este navegador tem ${rd.length} lançamento(s) de produção e ${ab.length} abastecimento(s) que ainda não estão na planilha.`;
+  $('migGo').onclick=()=>{$('migBar').hidden=true;const old=S;S=LOCAL0;const body={action:'bulk',config:JSON.parse(cfgOf()),rdo:rd.map(rdoTo),abast:ab.map(abTo)};S=old;api(body);try{localStorage.setItem(KEY+'-migrado','1')}catch(e){}};
+  $('migNo').onclick=()=>{$('migBar').hidden=true;try{localStorage.setItem(KEY+'-migrado','1')}catch(e){}}}
 const allEq=()=>S.obras.flatMap(o=>o.equipes.map(e=>({...e,obra:o.nome,oid:o.id})));
 const eqName=id=>{const e=allEq().find(x=>x.id===id);return e?e.nome:'Equipe removida'};
 const obraOf=eqId=>S.obras.find(o=>o.equipes.some(e=>e.id===eqId));
@@ -476,7 +500,7 @@ const preco=()=>{const l=Number($('aLit').value),v=Number($('aVal').value);$('aP
 $('aLit').oninput=preco;$('aVal').oninput=preco;
 $('abForm').onsubmit=e=>{e.preventDefault();
   const a={id:uid(),data:$('aData').value,obra:$('aObra').value,eq:$('aEq').value,vei:$('aVei').value.trim(),comb:$('aComb').value,lit:Number($('aLit').value),val:Number($('aVal').value),km:$('aKm').value===''?null:Number($('aKm').value),posto:$('aPosto').value.trim(),obs:$('aObs').value.trim()};
-  if(!a.data||!a.obra||!a.vei)return;S.abast.push(a);save();['aLit','aVal','aKm','aObs'].forEach(i=>$(i).value='');$('aPreco').textContent='';render()};
+  if(!a.data||!a.obra||!a.vei)return;S.abast.push(a);save();if(cloud)api({action:'add',table:'abast',row:abTo(a)});['aLit','aVal','aKm','aObs'].forEach(i=>$(i).value='');$('aPreco').textContent='';render()};
 $('aFilt').onchange=renderAb;
 function renderAb(){
   const f=$('aFilt').value,l=S.abast.filter(a=>mk(a.data)===aMes&&(!f||a.obra===f)).sort((a,b)=>b.data.localeCompare(a.data));
@@ -487,12 +511,12 @@ function renderAb(){
     l.map(a=>`<tr><td data-l="Data" class="num">${parse(a.data).toLocaleDateString('pt-BR')}</td><td data-l="Obra">${esc(obName(a.obra))}${a.eq?'<div class="note">'+esc(eqName(a.eq))+'</div>':''}</td><td data-l="Veículo">${esc(a.vei)}${a.posto?'<div class="note">'+esc(a.posto)+'</div>':''}${a.obs?'<div class="note">'+esc(a.obs)+'</div>':''}</td><td data-l="Combustível">${esc(a.comb)}</td><td data-l="Litros" class="r num">${fmt(Number(a.lit||0))}</td><td data-l="R$/L" class="r num">${a.lit?brl(a.val/a.lit):'—'}</td><td data-l="Valor" class="r num"><b>${brl(Number(a.val||0))}</b></td><td data-l="Km/hor." class="r num">${a.km==null?'—':fmt(a.km)}</td><td><button class="x" data-ad="${a.id}">Excluir</button></td></tr>`).join('')+
     `</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td class="r num" data-l="Litros">${fmt(lit)}</td><td></td><td class="r num" data-l="Valor">${brl(val)}</td><td></td><td></td></tr></tfoot>`:'<tbody><tr><td class="empty">Nenhum abastecimento neste mês.</td></tr></tbody>';
 }
-$('aTab').onclick=e=>{const b=e.target.closest('[data-ad]');if(!b)return;if(b.dataset.c){S.abast=S.abast.filter(x=>x.id!==b.dataset.ad);save();render()}else{b.dataset.c=1;b.textContent='Confirmar'}};
+$('aTab').onclick=e=>{const b=e.target.closest('[data-ad]');if(!b)return;if(b.dataset.c){S.abast=S.abast.filter(x=>x.id!==b.dataset.ad);save();if(cloud)api({action:'del',table:'abast',id:b.dataset.ad});render()}else{b.dataset.c=1;b.textContent='Confirmar'}};
 $('cal').onclick=e=>{const b=e.target.closest('button[data-d]');if(b){dia=b.dataset.d;$('dia').value=dia;render()}};
 const OLD_SEED={ben:[36,30,0,28,0,0,32,34],eq2:[0,22,31,0,0,0,26,30],dim:[30,35,0,40,0,0,29,33]};
 const OLD_TXT=['Executou 34 m de rede PEAD e reaterro da vala.','Troca de ramal e recomposição de calçada. Chuva leve à tarde.','Sem avanço por causa da chuva; limpeza e organização da frente.'];
 const oldSeedKeys=()=>Object.entries(OLD_SEED).flatMap(([k,v])=>v.map((n,i)=>[k+'|2026-12-'+pad(i+1),n]).filter(([key,n])=>n&&Number(S.prod[key])===n).map(([key])=>key));
-const hasSample=()=>S.rdo.some(x=>x.ex||(!x.c&&OLD_TXT.includes(x.txt)))||S.abast.some(a=>a.ex)||oldSeedKeys().length>0;
+const hasSample=()=>!cloud&&(S.rdo.some(x=>x.ex||(!x.c&&OLD_TXT.includes(x.txt)))||S.abast.some(a=>a.ex)||oldSeedKeys().length>0);
 $('clearSample').onclick=()=>{oldSeedKeys().forEach(k=>delete S.prod[k]);S.rdo=S.rdo.filter(x=>!x.ex&&!(!x.c&&OLD_TXT.includes(x.txt)));S.abast=S.abast.filter(a=>!a.ex);S.sample=false;save();render()};
 
 let mes=mk(dia);$('mes').value=mes;
@@ -514,7 +538,7 @@ $('rEq').addEventListener('change',()=>{$('rTipo').value='';rdoBox()});$('rTipo'
 $('rdoForm').onsubmit=e=>{e.preventDefault();const ts=tiposOf(obraOf($('rEq').value));
   const r={id:uid(),data:$('rData').value,eq:$('rEq').value,m:$('rM').value===''?null:Number($('rM').value),tipo:ts?$('rTipo').value:null,rocha:!!(ts&&$('rRocha').checked),txt:$('rTxt').value.trim(),c:1};
   if(!r.data||!r.eq||r.m===null||isNaN(r.m))return;if(!r.txt)r.txt='Produção do dia: '+fmt(r.m)+' m'+(r.tipo?' de rede '+tipoName(r.eq,r.tipo)+(r.rocha?' com rocha':''):'')+'.';
-  if(r.tipo)S.lastTipo[r.eq]=r.tipo;S.rdo.push(r);save();$('rTxt').value='';$('rM').value='';$('rRocha').checked=false;render();
+  if(r.tipo)S.lastTipo[r.eq]=r.tipo;S.rdo.push(r);save();if(cloud)api({action:'add',table:'rdo',row:rdoTo(r)});$('rTxt').value='';$('rM').value='';$('rRocha').checked=false;render();
   const v=P(r.eq,r.data),f=F(r.eq,r.data),x=status(v,f);
   $('rMsg').textContent=`Salvo! ${eqName(r.eq)} em ${parse(r.data).toLocaleDateString('pt-BR')}: ${fmt(v)} m no dia, ${pct(f)} da meta ${x[0]}`;};
 $('goRdo').onclick=()=>{$('rData').value=dia;$('rMsg').textContent=''};
@@ -523,7 +547,7 @@ function renderRdo(){const f=$('rFilt').value;
   const l=[...S.rdo,...lg].filter(x=>!f||x.eq===f).sort((a,b)=>b.data.localeCompare(a.data));
   $('rList').innerHTML=l.map(x=>{const tp=x.tipo?tipoName(x.eq,x.tipo)+(x.rocha?' · com rocha':''):'';return `<div class="ritem"><header><span>${x.lg?'<b style="color:var(--rust)">Antigo · </b>':''}<b style="color:var(--ink)">${esc(eqName(x.eq))}</b> · ${parse(x.data).toLocaleDateString('pt-BR')}${x.m!==null&&x.m!==undefined?' · <span class="num">'+fmt(x.m)+' m</span>':''}${tp?' · rede '+esc(tp):''}</span><button class="x" data-del="${x.id}" aria-label="Excluir registro">Excluir</button></header><p>${esc(x.txt)}</p></div>`}).join('')||'<p class="empty">Nenhum registro ainda.</p>'}
 $('rFilt').onchange=renderRdo;
-$('rList').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.c){const id=b.dataset.del;if(id.startsWith('lg:'))delete S.prod[id.slice(3)];else S.rdo=S.rdo.filter(x=>x.id!==id);save();render()}else{b.dataset.c=1;b.textContent='Confirmar exclusão (a metragem sai da produção)'}};
+$('rList').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.c){const id=b.dataset.del;if(id.startsWith('lg:'))delete S.prod[id.slice(3)];else{S.rdo=S.rdo.filter(x=>x.id!==id);if(cloud)api({action:'del',table:'rdo',id})}save();render()}else{b.dataset.c=1;b.textContent='Confirmar exclusão (a metragem sai da produção)'}};
 
 function renderEq(){
   $('obras').innerHTML=S.obras.map(o=>{const ts=tiposOf(o);return `<div class="card" data-o="${o.id}"><div class="chead"><input value="${esc(o.nome)}" data-f="onome" aria-label="Nome da obra" style="font:600 19px Fraunces,serif;flex:1"><button class="x" data-rmo="${o.id}">Remover obra</button></div>
@@ -566,6 +590,7 @@ function route(){const v=views[location.hash.slice(1)]?location.hash.slice(1):'p
   if(v==='painel')drawChart()}
 function render(){fillSelects();rdoBox();fillAb();renderPainel();renderGrid();renderRdo();renderAb();renderEq()}
 addEventListener('hashchange',route);
+if(cloud){S.rdo=S.rdo.filter(x=>x.c&&!x.ex);S.abast=S.abast.filter(a=>!a.ex);S.prod={};S.sample=false;syncMsg();pull();setInterval(pull,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
 render();route();
 }
 </script>
