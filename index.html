@@ -65,7 +65,6 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
   <nav class="nav" aria-label="Seções">
     <a href="#painel" data-v="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Painel</a>
     <a href="#rdo" data-v="rdo" title="Lançar produção do dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Lançar produção (RDO)</a>
-    <a href="#producao" data-v="producao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 13h2M14 13h2M8 17h2"/></svg>Produção diária</a>
     <a href="#abastecimento" data-v="abastecimento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 8h5"/><path d="M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>Abastecimento</a>
     <a href="#equipes" data-v="equipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.2 4.7 2 5.5 5"/></svg>Equipes e metas</a>
   </nav>
@@ -113,6 +112,11 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
 .face{font-size:48px;line-height:1}
 .dsub{font-size:14px;opacity:.85;margin-top:6px}
 .fig{position:relative;min-height:150px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ocard{position:relative;overflow:hidden}
+.ocard>*{position:relative;z-index:1}
+.ocard>.deco{position:absolute;z-index:0;pointer-events:none;color:#fff;opacity:.09}
+.ocard>.deco.a{right:-10px;top:56px;width:min(62%,330px)}
+.ocard>.deco.b{left:14px;bottom:-6px;width:120px;opacity:.06}
 .ocards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px}
 .otop{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .ostat{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.12)}
@@ -209,14 +213,7 @@ table.g{border-collapse:collapse;font-size:14px}
 .glegend i{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:6px;vertical-align:-3px}
 .tools{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
 </style>
-<section class="view" id="v-producao" hidden>
-<div class="card">
-  <div class="chead"><h2 style="font-size:30px">Produção diária</h2><div class="tools"><label>Mês<input type="month" id="mes"></label></div></div>
-  <p class="note" style="margin:0 0 12px">Aqui você confere os metros do mês. Para lançar ou corrigir, use <a href="#rdo" style="color:var(--rust)">Lançar produção (RDO)</a>: exclua o lançamento errado e lance de novo.</p>
-  <div class="glegend"><span><i style="background:color-mix(in srgb,var(--good) 22%,var(--card))"></i>Bateu a meta do dia</span><span><i style="background:color-mix(in srgb,var(--bad) 24%,var(--card))"></i>Abaixo da meta</span><span><i style="background:var(--card);border:1px solid var(--line)"></i>Dia útil sem lançamento</span><span><i style="background:color-mix(in srgb,var(--mute) 10%,var(--card))"></i>Fim de semana / feriado</span></div>
-  <div class="gridwrap"><table class="g" id="grid"></table></div>
-</div>
-</section>
+
 
 <style>
 .rdo{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
@@ -252,7 +249,9 @@ table.g{border-collapse:collapse;font-size:14px}
     <button class="btn pri" type="submit" style="font-size:18px;min-height:52px">Salvar</button>
     <p id="rMsg" role="status" style="margin:0;font-weight:600;color:var(--good)"></p>
   </form>
-  <div class="card"><div class="chead"><h2 style="font-size:28px">Registros</h2><select id="rFilt" aria-label="Filtrar por equipe"></select></div><div class="eqkey" id="eqKey"></div><div class="rlist" id="rList"></div></div>
+  <div class="card"><div class="chead"><h2 style="font-size:28px">Registros do mês</h2><select id="rFilt" aria-label="Filtrar por equipe"></select></div><div class="eqkey" id="eqKey"></div><div class="rlist" id="rList"></div>
+  <div class="chead" style="margin-top:28px"><h2 style="font-size:24px">Histórico por mês</h2><span class="pill">meses anteriores</span></div>
+  <div id="rHist" class="hist"></div></div>
 </div>
 </section>
 
@@ -346,6 +345,9 @@ const fmt=n=>(Math.round(n*10)/10).toLocaleString('pt-BR');
 const uid=()=>Math.random().toString(36).slice(2,9);
 const $=id=>document.getElementById(id);
 const today=new Date();
+const DECO_PRAIA=`<svg class="deco a" viewBox="0 0 320 200" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="250" cy="48" r="26"/><path d="M250 8v8M250 80v8M210 48h8M282 48h8M222 20l6 6M272 70l6 6M278 20l-6 6M228 70l-6 6"/><path d="M60 150c30-30 90-34 130-10 22 13 40 14 60 6"/><path d="M118 132c2-36 8-62 22-88"/><path d="M140 44c-18-12-42-10-58 4 20-2 38 2 52 10M140 44c4-20 22-32 44-30-14 8-24 18-30 30M140 44c18-6 38 0 50 16-18-6-34-6-48-2M140 44c-10 8-18 22-18 38 8-14 16-24 26-30"/><path d="M0 174c20-8 40-8 60 0s40 8 60 0 40-8 60 0 40 8 60 0 40-8 60 0M30 194c20-8 40-8 60 0s40 8 60 0 40-8 60 0 40 8 60 0"/></svg><svg class="deco b" viewBox="0 0 120 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 14c10-6 20-6 30 0s20 6 30 0 20-6 30 0 14 4 22 2M4 30c10-6 20-6 30 0s20 6 30 0 20-6 30 0 14 4 22 2"/></svg>`;
+const DECO_CIDADE=`<svg class="deco a" viewBox="0 0 320 200" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M0 196h320"/><path d="M14 196V120h42v76M70 196V70h46v126M70 70l23-24 23 24M128 196V100h34v96M176 196V40h50v156M190 40V24h22v16M240 196V112h40v84M290 196V140h26v56"/><path d="M24 132h8M40 132h8M24 150h8M40 150h8M24 168h8M40 168h8M82 86h8M98 86h8M82 104h8M98 104h8M82 122h8M98 122h8M82 140h8M98 140h8M82 158h8M98 158h8M138 114h14M138 132h14M138 150h14M188 56h10M206 56h10M188 76h10M206 76h10M188 96h10M206 96h10M188 116h10M206 116h10M188 136h10M206 136h10M188 156h10M206 156h10M250 126h20M250 144h20M250 162h20"/></svg><svg class="deco b" viewBox="0 0 120 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 36h116M10 36V20h14v16M30 36V8h16v28M52 36V16h12v20M70 36V4h18v32M94 36V18h16v18"/></svg>`;
+const decoOf=o=>/ilha|praia|bela/i.test(o.nome)?DECO_PRAIA:DECO_CIDADE;
 const DEF_TIPOS=[['110 mm',65,46],['125 mm',65,46],['180 mm',50,36],['250 mm',46,33],['315 mm',46,33],['355 mm',42,30],['450 mm',40,29]];
 const defTipos=()=>DEF_TIPOS.map(([n,m,mr])=>({id:'t'+n.replace(/\D/g,''),nome:n,m,mr}));
 function seed(){
@@ -460,7 +462,7 @@ function renderPainel(){
     const sit=gap>0?`adiantado ${gap} ${gap===1?'ponto':'pontos'}`:gap<0?`atrasado ${-gap} ${gap===-1?'ponto':'pontos'}`:'em dia com o previsto';
     const strip=st.dayF.map(z=>{const k=ymd(z.x),c=z.x>d?(isWork(z.x)?'fut':'off'):!z.has?(isWork(z.x)?'':'off'):z.f>=1?'ok':'low';return `<span class="${c}${k===ymd(today)?' hoje':''}" title="${z.x.getDate()}/${pad(z.x.getMonth()+1)}${z.has?' · '+fmt(z.m)+' m · '+pct(z.f)+' da meta'+(z.rep?' · reposição (diária)':''):''}">${z.x.getDate()}</span>`}).join('');
     const done=st.pct>=1;
-    return `<div class="card dark c-green">
+    return `<div class="card dark c-green ocard">${decoOf(o)}
       <div class="chead"><h3>${esc(o.nome)} · ${mesN}</h3><span class="pill">${o.equipes.length} ${o.equipes.length===1?'equipe':'equipes'}</span></div>
       <div class="otop"><div><div class="big num">${pct(st.pct)} <small>da meta do mês</small></div><div class="dsub">${fmt(st.prod)} m produzidos · previsto até ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}: ${pct(st.prev)}</div><span class="ostat ${gap>=0?'up':'down'}">${face[1]} · ${sit}</span></div><div class="face" role="img" aria-label="${face[1]}">${face[0]}</div></div>
       <div class="fig"><svg data-o="${esc(o.id)}" role="img" aria-label="Produção acumulada contra a meta do mês"></svg></div>
@@ -545,16 +547,26 @@ const oldSeedKeys=()=>Object.entries(OLD_SEED).flatMap(([k,v])=>v.map((n,i)=>[k+
 const hasSample=()=>!cloud&&(S.rdo.some(x=>x.ex||(!x.c&&OLD_TXT.includes(x.txt)))||S.abast.some(a=>a.ex)||oldSeedKeys().length>0);
 $('clearSample').onclick=()=>{oldSeedKeys().forEach(k=>delete S.prod[k]);S.rdo=S.rdo.filter(x=>!x.ex&&!(!x.c&&OLD_TXT.includes(x.txt)));S.abast=S.abast.filter(a=>!a.ex);S.sample=false;save();render()};
 
-let mes=mk(dia);$('mes').value=mes;
-$('mes').onchange=e=>{if(e.target.value){mes=e.target.value;renderGrid()}};
-function renderGrid(){
+const mes=ymd(today).slice(0,7);if($('mesLbl'))$('mesLbl').textContent='Mês atual: '+today.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+let pHistOpen=new Set();
+function gridHTML(mes){
   const days=monthDays(mes),wd=['dom','seg','ter','qua','qui','sex','sáb'],wt=work(mes)||1;
   let h=`<thead><tr><th class="nm">Equipe</th>${days.map(d=>`<th><b>${d.getDate()}</b>${wd[d.getDay()]}</th>`).join('')}<th class="tot">Total</th><th class="tot">% da meta</th></tr></thead><tbody>`;
   S.obras.forEach(o=>{h+=`<tr class="ob"><td colspan="${days.length+3}">${esc(o.nome)}</td></tr>`;
     o.equipes.forEach(e=>{h+=`<tr><td class="nm">${esc(e.nome)}<div class="note" style="font-weight:400">${tiposOf(o)?'meta pelo tipo de rede':'meta '+fmt(Number(e.meta)||0)+' m/dia'}</div></td>`+days.map(d=>{const k=ymd(d),v=P(e.id,k),f=F(e.id,k),has=ents(e.id,k).length;const c=!has?(isWork(d)?'':'we'):(f>=1?'ok':'low');
       return `<td class="${c} num" style="padding:10px 4px;min-width:46px" title="${has?pct(f)+' da meta'+(isRep(e.id,k)?' · reposição (diária)':''):''}">${has?(isRep(e.id,k)&&!v?'Rep.':fmt(v)+(isRep(e.id,k)?'+R':'')):''}</td>`}).join('')+`<td class="tot num">${fmt(acum(e.id,mes))} m</td><td class="tot num">${pct(acumF(e.id,mes)/wt)}</td></tr>`})});
-  $('grid').innerHTML=h+'</tbody>';
+  return h+'</tbody>';
 }
+function renderGrid(){if(!$('grid'))return;
+  $('grid').innerHTML=gridHTML(mes);
+  const ms=new Set(S.rdo.filter(x=>x.c).map(x=>mk(x.data)));Object.keys(S.prod).forEach(k=>ms.add(k.split('|')[1].slice(0,7)));
+  const meses=[...ms].filter(m=>m<mes).sort().reverse();
+  $('pHist').innerHTML=meses.length?meses.map(m=>{const wt=work(m)||1,eqs=allEq(),tot=eqs.reduce((a,e)=>a+acum(e.id,m),0);
+    const po=S.obras.map(o=>{const n=o.equipes.length||1,f=o.equipes.reduce((a,e)=>a+acumF(e.id,m),0)/n/wt,v=o.equipes.reduce((a,e)=>a+acum(e.id,m),0);return f||v?`<span>${esc(o.nome)}: <b class="num">${fmt(v)} m · ${pct(f)}</b> ${f>=1.1?'🚀':f>=1?'👍':'😕'}</span>`:`<span>${esc(o.nome)}: sem lançamentos</span>`}).join('');
+    return `<details class="hm" data-m="${m}"${pHistOpen.has(m)?' open':''}><summary><span class="hmn">${mesNome(m)}</span><span class="hmv num">${fmt(tot)} m</span><span class="hms">${wt} dias úteis · % da meta do mês por obra:</span><span class="hmo">${po}</span></summary><div class="gridwrap" style="margin:10px"><table class="g">${gridHTML(m)}</table></div></details>`}).join('')
+    :'<p class="empty">Nenhum mês anterior ainda. Quando dezembro terminar, ele entra aqui sozinho com os totais do mês.</p>';
+}
+if($('pHist'))$('pHist').addEventListener('toggle',e=>{const d=e.target.closest('details[data-m]');if(d){if(d.open)pHistOpen.add(d.dataset.m);else pHistOpen.delete(d.dataset.m)}},true);
 function fillSelects(){const o=allEq().map(e=>`<option value="${e.id}">${esc(e.nome)} · ${esc(e.obra)}</option>`).join('');$('rEq').innerHTML=o;$('rFilt').innerHTML='<option value="">Todas as equipes</option>'+o}
 $('rData').value=dia;
 function rdoBox(){const eq=$('rEq').value,o=obraOf(eq),ts=tiposOf(o);$('rTipoBox').hidden=!ts;
@@ -576,7 +588,18 @@ const eqColor=id=>{const i=allEq().findIndex(e=>e.id===id);return i<0?'#9a9a9a':
 function renderRdo(){$('eqKey').innerHTML=allEq().map(e=>`<span style="--acc:${eqColor(e.id)}"><i></i>${esc(e.nome)}</span>`).join('');const f=$('rFilt').value;
   const lg=Object.entries(S.prod).filter(([k,v])=>v!==''&&v!==null&&!isNaN(Number(v))).map(([k,v])=>{const[eq,data]=k.split('|');return{id:'lg:'+k,eq,data,m:Number(v),txt:'Lançamento antigo, feito direto na tela Produção diária (versão anterior do site). Se não for real, exclua.',lg:1}});
   const l=[...S.rdo,...lg].filter(x=>!f||x.eq===f).sort((a,b)=>b.data.localeCompare(a.data));
-  $('rList').innerHTML=l.map(x=>{const tp=x.tipo===REP?'':x.tipo?tipoName(x.eq,x.tipo)+(x.rocha?' · com rocha':''):'';return `<div class="ritem" style="--acc:${eqColor(x.eq)}"><header><span>${x.lg?'<b style="color:var(--rust)">Antigo · </b>':''}<span class="tag">${esc(eqName(x.eq))}</span> · ${parse(x.data).toLocaleDateString('pt-BR')}${x.m!==null&&x.m!==undefined?' · <span class="num">'+fmt(x.m)+' m</span>':''}${x.tipo===REP?' · <b style="color:var(--good)">reposição (diária)</b>':''}${tp?' · rede '+esc(tp):''}</span><button class="x" data-del="${x.id}" aria-label="Excluir registro">Excluir</button></header><p>${esc(x.txt)}</p></div>`}).join('')||'<p class="empty">Nenhum registro ainda.</p>'}
+  const item=x=>{const tp=x.tipo===REP?'':x.tipo?tipoName(x.eq,x.tipo)+(x.rocha?' · com rocha':''):'';return `<div class="ritem" style="--acc:${eqColor(x.eq)}"><header><span>${x.lg?'<b style="color:var(--rust)">Antigo · </b>':''}<span class="tag">${esc(eqName(x.eq))}</span> · ${parse(x.data).toLocaleDateString('pt-BR')}${x.m!==null&&x.m!==undefined?' · <span class="num">'+fmt(x.m)+' m</span>':''}${x.tipo===REP?' · <b style="color:var(--good)">reposição (diária)</b>':''}${tp?' · rede '+esc(tp):''}</span><button class="x" data-del="${esc(x.id)}" aria-label="Excluir registro">Excluir</button></header><p>${esc(x.txt)}</p></div>`};
+  const cm=ymd(today).slice(0,7),cur=l.filter(x=>mk(x.data)>=cm),old=l.filter(x=>mk(x.data)<cm);
+  $('rList').innerHTML=cur.map(item).join('')||'<p class="empty">Nenhum registro neste mês ainda.</p>';
+  const meses=[...new Set(old.map(x=>mk(x.data)))].sort().reverse();
+  $('rHist').innerHTML=meses.length?meses.map(m=>{const lm=old.filter(x=>mk(x.data)===m),met=lm.reduce((a,x)=>a+(x.tipo===REP?0:Number(x.m||0)),0),reps=lm.filter(x=>x.tipo===REP).length;
+    const po=S.obras.map(o=>{const ids=o.equipes.map(e=>e.id),v=lm.filter(x=>ids.includes(x.eq)&&x.tipo!==REP).reduce((a,x)=>a+Number(x.m||0),0),n=lm.filter(x=>ids.includes(x.eq)).length;return n?`<span>${esc(o.nome)}: <b class="num">${fmt(v)} m</b></span>`:''}).filter(Boolean).join('');
+    return `<details class="hm" data-m="${m}"${rHistOpen.has(m)?' open':''}><summary><span class="hmn">${mesNome(m)}</span><span class="hmv num">${fmt(met)} m</span><span class="hms">${lm.length} ${lm.length===1?'registro':'registros'}${reps?' · '+reps+(reps===1?' diária':' diárias')+' de reposição':''}</span><span class="hmo">${po}</span></summary><div class="rlist" style="padding:10px">${lm.map(item).join('')}</div></details>`}).join('')
+    :'<p class="empty">Nenhum mês anterior ainda. Quando dezembro terminar, os registros dele entram aqui sozinhos.</p>';
+}
+let rHistOpen=new Set();
+$('rHist').addEventListener('toggle',e=>{const d=e.target.closest('details[data-m]');if(d){if(d.open)rHistOpen.add(d.dataset.m);else rHistOpen.delete(d.dataset.m)}},true);
+$('rHist').addEventListener('click',e=>$('rList').onclick(e));
 $('rFilt').onchange=renderRdo;
 $('rList').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.c){const id=b.dataset.del;if(id.startsWith('lg:'))delete S.prod[id.slice(3)];else{S.rdo=S.rdo.filter(x=>x.id!==id);if(cloud)api({action:'del',table:'rdo',id})}save();render()}else{b.dataset.c=1;b.textContent='Confirmar exclusão (a metragem sai da produção)'}};
 
@@ -615,7 +638,7 @@ $('bkDown').onclick=()=>{try{const a=document.createElement('a');a.href=URL.crea
 $('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(bk());$('bkMsg').textContent='Backup copiado. Cole num arquivo .json para guardar.'}catch(e){$('bkMsg').textContent='Não foi possível copiar neste navegador.'}};
 $('bkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d.obras)throw 0;S=d;save();render();$('bkMsg').textContent='Backup restaurado.'}).catch(()=>{$('bkMsg').textContent='Arquivo inválido.'})};
 
-const views={painel:['v-painel','v-painel2','v-painel4','v-painel3'],producao:['v-producao'],rdo:['v-rdo'],abastecimento:['v-abastecimento'],equipes:['v-equipes']};
+const views={painel:['v-painel','v-painel2','v-painel4','v-painel3'],rdo:['v-rdo'],abastecimento:['v-abastecimento'],equipes:['v-equipes']};
 function route(){const v=views[location.hash.slice(1)]?location.hash.slice(1):'painel';
   document.querySelectorAll('.view').forEach(s=>s.hidden=!views[v].includes(s.id));
   document.querySelectorAll('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)||a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
