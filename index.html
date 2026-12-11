@@ -223,8 +223,13 @@ table.g{border-collapse:collapse;font-size:14px}
 .form{display:flex;flex-direction:column;gap:12px}
 .form textarea{min-height:120px;resize:vertical}
 .rlist{display:flex;flex-direction:column;gap:10px}
-.ritem{border-left:3px solid var(--rust);padding:6px 0 6px 12px}
-.ritem header{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.ritem{--acc:var(--rust);background:color-mix(in srgb,var(--acc) 13%,var(--card));border-left:6px solid var(--acc);border-radius:12px;padding:10px 14px}
+.ritem .tag{display:inline-block;background:var(--acc);color:#fff;font-weight:600;border-radius:6px;padding:1px 8px;margin-right:4px}
+.rlist{gap:8px}
+.eqkey{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;margin:-4px 0 12px}
+.eqkey span{display:inline-flex;align-items:center;gap:6px}
+.eqkey i{width:12px;height:12px;border-radius:4px;background:var(--acc)}
+.ritem header{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:color-mix(in srgb,var(--ink) 70%,transparent);flex-wrap:wrap}
 .ritem p{margin:4px 0 0;white-space:pre-wrap}
 .x{border:0;background:none;color:var(--mute);padding:4px 8px;min-height:32px}
 .x:hover{color:var(--rust)}
@@ -247,7 +252,7 @@ table.g{border-collapse:collapse;font-size:14px}
     <button class="btn pri" type="submit" style="font-size:18px;min-height:52px">Salvar</button>
     <p id="rMsg" role="status" style="margin:0;font-weight:600;color:var(--good)"></p>
   </form>
-  <div class="card"><div class="chead"><h2 style="font-size:28px">Registros</h2><select id="rFilt" aria-label="Filtrar por equipe"></select></div><div class="rlist" id="rList"></div></div>
+  <div class="card"><div class="chead"><h2 style="font-size:28px">Registros</h2><select id="rFilt" aria-label="Filtrar por equipe"></select></div><div class="eqkey" id="eqKey"></div><div class="rlist" id="rList"></div></div>
 </div>
 </section>
 
@@ -566,10 +571,12 @@ $('rdoForm').onsubmit=e=>{e.preventDefault();const ts=tiposOf(obraOf($('rEq').va
   const v=P(r.eq,r.data),f=F(r.eq,r.data),x=status(v,f);
   $('rMsg').textContent=isR?`Salvo! Reposição (diária) de ${eqName(r.eq)} em ${parse(r.data).toLocaleDateString('pt-BR')}: o dia conta como meta cumprida 👍`:`Salvo! ${eqName(r.eq)} em ${parse(r.data).toLocaleDateString('pt-BR')}: ${fmt(v)} m no dia, ${pct(f)} da meta ${x[0]}`;};
 $('goRdo').onclick=()=>{$('rData').value=dia;$('rMsg').textContent=''};
-function renderRdo(){const f=$('rFilt').value;
+const EQ_COLORS=['#ff4b00','#3a3a3a','#e89a00','#b8461b','#8a5a3c','#ff8a4c','#6b6b6b','#d4691f'];
+const eqColor=id=>{const i=allEq().findIndex(e=>e.id===id);return i<0?'#9a9a9a':EQ_COLORS[i%EQ_COLORS.length]};
+function renderRdo(){$('eqKey').innerHTML=allEq().map(e=>`<span style="--acc:${eqColor(e.id)}"><i></i>${esc(e.nome)}</span>`).join('');const f=$('rFilt').value;
   const lg=Object.entries(S.prod).filter(([k,v])=>v!==''&&v!==null&&!isNaN(Number(v))).map(([k,v])=>{const[eq,data]=k.split('|');return{id:'lg:'+k,eq,data,m:Number(v),txt:'Lançamento antigo, feito direto na tela Produção diária (versão anterior do site). Se não for real, exclua.',lg:1}});
   const l=[...S.rdo,...lg].filter(x=>!f||x.eq===f).sort((a,b)=>b.data.localeCompare(a.data));
-  $('rList').innerHTML=l.map(x=>{const tp=x.tipo===REP?'':x.tipo?tipoName(x.eq,x.tipo)+(x.rocha?' · com rocha':''):'';return `<div class="ritem"><header><span>${x.lg?'<b style="color:var(--rust)">Antigo · </b>':''}<b style="color:var(--ink)">${esc(eqName(x.eq))}</b> · ${parse(x.data).toLocaleDateString('pt-BR')}${x.m!==null&&x.m!==undefined?' · <span class="num">'+fmt(x.m)+' m</span>':''}${x.tipo===REP?' · <b style="color:var(--good)">reposição (diária)</b>':''}${tp?' · rede '+esc(tp):''}</span><button class="x" data-del="${x.id}" aria-label="Excluir registro">Excluir</button></header><p>${esc(x.txt)}</p></div>`}).join('')||'<p class="empty">Nenhum registro ainda.</p>'}
+  $('rList').innerHTML=l.map(x=>{const tp=x.tipo===REP?'':x.tipo?tipoName(x.eq,x.tipo)+(x.rocha?' · com rocha':''):'';return `<div class="ritem" style="--acc:${eqColor(x.eq)}"><header><span>${x.lg?'<b style="color:var(--rust)">Antigo · </b>':''}<span class="tag">${esc(eqName(x.eq))}</span> · ${parse(x.data).toLocaleDateString('pt-BR')}${x.m!==null&&x.m!==undefined?' · <span class="num">'+fmt(x.m)+' m</span>':''}${x.tipo===REP?' · <b style="color:var(--good)">reposição (diária)</b>':''}${tp?' · rede '+esc(tp):''}</span><button class="x" data-del="${x.id}" aria-label="Excluir registro">Excluir</button></header><p>${esc(x.txt)}</p></div>`}).join('')||'<p class="empty">Nenhum registro ainda.</p>'}
 $('rFilt').onchange=renderRdo;
 $('rList').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.c){const id=b.dataset.del;if(id.startsWith('lg:'))delete S.prod[id.slice(3)];else{S.rdo=S.rdo.filter(x=>x.id!==id);if(cloud)api({action:'del',table:'rdo',id})}save();render()}else{b.dataset.c=1;b.textContent='Confirmar exclusão (a metragem sai da produção)'}};
 
