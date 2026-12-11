@@ -259,10 +259,22 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}
 .t td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .t .r{text-align:right}
 .t tfoot td{font-weight:600;border-bottom:0}
+.hist{display:flex;flex-direction:column;gap:10px}
+.hm{border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.hm summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;min-height:44px}
+.hm summary::-webkit-details-marker{display:none}
+.hm[open] summary{border-bottom:1px solid var(--line)}
+.hmn{font-family:Fraunces,serif;font-weight:600;font-size:18px}
+.hmn::after{content:" ▾";color:var(--rust);font-size:14px}
+.hm[open] .hmn::after{content:" ▴"}
+.hmv{font-weight:700;font-size:18px;text-align:right}
+.hms{font-size:13px;color:var(--mute)}
+.hmo{font-size:13px;color:var(--mute);display:flex;gap:4px 14px;flex-wrap:wrap;justify-content:flex-end}
+.hm .scroll{padding:6px 10px 10px}
 .sums{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .sums div{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px}
 .sums b{display:block;font-size:18px}
-@media(max-width:1250px){.ab{grid-template-columns:minmax(0,1fr)}.ab .form{max-width:640px}}
+@media(max-width:1440px){.ab{grid-template-columns:minmax(0,1fr)}.ab .form{max-width:640px}}
 @media(max-width:600px){.t{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7em minmax(0,1fr);column-gap:12px;border:0;padding:3px 0;text-align:right}.stack td>*{grid-column:2}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;grid-row:1/span 4}.stack tfoot td:empty{display:none}}
 </style>
 <section class="view" id="v-abastecimento" hidden>
@@ -282,6 +294,8 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}
     <div class="chead"><h2 style="font-size:28px">Lançamentos do mês</h2><div class="tools"><span class="pill" id="aMesLbl"></span><label>Obra<select id="aFilt"></select></label></div></div>
     <div class="sums" id="aSums"></div>
     <div class="scroll"><table class="t stack" id="aTab"></table></div>
+    <div class="chead" style="margin-top:28px"><h2 style="font-size:24px">Histórico por mês</h2><span class="pill">meses anteriores</span></div>
+    <div id="aHist" class="hist"></div>
   </div>
 </div>
 </section>
@@ -482,7 +496,7 @@ function renderFuelPanel(){
 }
 $('fSeg').onclick=e=>{const b=e.target.closest('[data-fo]');if(b){fObra=b.dataset.fo;renderFuelPanel()}};
 
-const aMes=ymd(today).slice(0,7);$('aMesLbl').textContent='Mês atual: '+today.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});$('aData').value=ymd(today);$('aData').min=aMes+'-01';$('aData').max=ymd(new Date(today.getFullYear(),today.getMonth()+1,0));
+const aMes=ymd(today).slice(0,7);$('aMesLbl').textContent='Mês atual: '+today.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});$('aData').value=ymd(today);$('aData').max=ymd(today);
 function fillAb(){
   const ob=S.obras.map(o=>`<option value="${esc(o.id)}">${esc(o.nome)}</option>`).join('');
   const keep=$('aObra').value;$('aObra').innerHTML=ob;if(keep&&S.obras.some(o=>o.id===keep))$('aObra').value=keep;
@@ -496,17 +510,29 @@ const preco=()=>{const l=Number($('aLit').value),v=Number($('aVal').value);$('aP
 $('aLit').oninput=preco;$('aVal').oninput=preco;
 $('abForm').onsubmit=e=>{e.preventDefault();
   const a={id:uid(),data:$('aData').value,obra:$('aObra').value,eq:$('aEq').value,vei:$('aVei').value.trim(),comb:$('aComb').value,lit:Number($('aLit').value),val:Number($('aVal').value),km:$('aKm').value===''?null:Number($('aKm').value),posto:$('aPosto').value.trim(),obs:$('aObs').value.trim()};
-  if(!a.data||!a.obra||!a.vei)return;S.abast.push(a);save();if(cloud)api({action:'add',table:'abast',row:abTo(a)});['aLit','aVal','aKm','aObs'].forEach(i=>$(i).value='');$('aPreco').textContent='';render()};
+  if(!a.data||!a.obra||!a.vei)return;S.abast.push(a);save();$('aPreco').textContent='';if(mk(a.data)<aMes){histOpen.add(mk(a.data));$('aPreco').textContent='Salvo no histórico de '+mesNome(mk(a.data))+'.'}if(cloud)api({action:'add',table:'abast',row:abTo(a)});['aLit','aVal','aKm','aObs'].forEach(i=>$(i).value='');render()};
 $('aFilt').onchange=renderAb;
+function abTable(l){const val=l.reduce((s,a)=>s+Number(a.val||0),0),lit=l.reduce((s,a)=>s+Number(a.lit||0),0);
+  return l.length?`<thead><tr><th>Data</th><th>Obra</th><th>Veículo</th><th>Combustível</th><th class="r">Litros</th><th class="r">R$/L</th><th class="r">Valor</th><th class="r">Km/hor.</th><th></th></tr></thead><tbody>`+
+    l.map(a=>`<tr><td data-l="Data" class="num">${parse(a.data).toLocaleDateString('pt-BR')}</td><td data-l="Obra">${esc(obName(a.obra))}${a.eq?'<div class="note">'+esc(eqName(a.eq))+'</div>':''}</td><td data-l="Veículo">${esc(a.vei)}${a.posto?'<div class="note">'+esc(a.posto)+'</div>':''}${a.obs?'<div class="note">'+esc(a.obs)+'</div>':''}</td><td data-l="Combustível">${esc(a.comb)}</td><td data-l="Litros" class="r num">${fmt(Number(a.lit||0))}</td><td data-l="R$/L" class="r num">${a.lit?brl(a.val/a.lit):'—'}</td><td data-l="Valor" class="r num"><b>${brl(Number(a.val||0))}</b></td><td data-l="Km/hor." class="r num">${a.km==null?'—':fmt(a.km)}</td><td><button class="x" data-ad="${esc(a.id)}">Excluir</button></td></tr>`).join('')+
+    `</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td class="r num" data-l="Litros">${fmt(lit)}</td><td></td><td class="r num" data-l="Valor">${brl(val)}</td><td></td><td></td></tr></tfoot>`:'<tbody><tr><td class="empty">Nenhum abastecimento neste mês.</td></tr></tbody>'}
+const mesNome=m=>{const[y,mm]=m.split('-').map(Number);return new Date(y,mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())};
+let histOpen=new Set();
 function renderAb(){
   const f=$('aFilt').value,l=S.abast.filter(a=>mk(a.data)===aMes&&(!f||a.obra===f)).sort((a,b)=>b.data.localeCompare(a.data));
   const val=l.reduce((s,a)=>s+Number(a.val||0),0),lit=l.reduce((s,a)=>s+Number(a.lit||0),0);
   const per=S.obras.filter(o=>!f||o.id===f).map(o=>{const v=l.filter(a=>a.obra===o.id).reduce((s,a)=>s+Number(a.val||0),0);return `<div>${esc(o.nome)}<b class="num">${brl(v)}</b></div>`}).join('');
   $('aSums').innerHTML=`<div>Total do mês<b class="num">${brl(val)}</b></div><div>Litros<b class="num">${fmt(lit)} L</b></div>`+(f?'':per);
-  $('aTab').innerHTML=l.length?`<thead><tr><th>Data</th><th>Obra</th><th>Veículo</th><th>Combustível</th><th class="r">Litros</th><th class="r">R$/L</th><th class="r">Valor</th><th class="r">Km/hor.</th><th></th></tr></thead><tbody>`+
-    l.map(a=>`<tr><td data-l="Data" class="num">${parse(a.data).toLocaleDateString('pt-BR')}</td><td data-l="Obra">${esc(obName(a.obra))}${a.eq?'<div class="note">'+esc(eqName(a.eq))+'</div>':''}</td><td data-l="Veículo">${esc(a.vei)}${a.posto?'<div class="note">'+esc(a.posto)+'</div>':''}${a.obs?'<div class="note">'+esc(a.obs)+'</div>':''}</td><td data-l="Combustível">${esc(a.comb)}</td><td data-l="Litros" class="r num">${fmt(Number(a.lit||0))}</td><td data-l="R$/L" class="r num">${a.lit?brl(a.val/a.lit):'—'}</td><td data-l="Valor" class="r num"><b>${brl(Number(a.val||0))}</b></td><td data-l="Km/hor." class="r num">${a.km==null?'—':fmt(a.km)}</td><td><button class="x" data-ad="${a.id}">Excluir</button></td></tr>`).join('')+
-    `</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td class="r num" data-l="Litros">${fmt(lit)}</td><td></td><td class="r num" data-l="Valor">${brl(val)}</td><td></td><td></td></tr></tfoot>`:'<tbody><tr><td class="empty">Nenhum abastecimento neste mês.</td></tr></tbody>';
+  $('aTab').innerHTML=abTable(l);
+  const old=S.abast.filter(a=>mk(a.data)<aMes&&(!f||a.obra===f)),meses=[...new Set(old.map(a=>mk(a.data)))].sort().reverse();
+  const ids=[...new Set(old.map(a=>a.obra))];
+  $('aHist').innerHTML=meses.length?meses.map(m=>{const lm=old.filter(a=>mk(a.data)===m).sort((a,b)=>b.data.localeCompare(a.data)),v=lm.reduce((s,a)=>s+Number(a.val||0),0),li=lm.reduce((s,a)=>s+Number(a.lit||0),0);
+    const po=ids.map(id=>{const x=lm.filter(a=>a.obra===id).reduce((s,a)=>s+Number(a.val||0),0);return x?`<span>${esc(obName(id))}: <b class="num">${brl(x)}</b></span>`:''}).filter(Boolean).join('');
+    return `<details class="hm" data-m="${m}"${histOpen.has(m)?' open':''}><summary><span class="hmn">${mesNome(m)}</span><span class="hmv num">${brl(v)}</span><span class="hms">${fmt(li)} L · ${lm.length} ${lm.length===1?'abastecimento':'abastecimentos'}${li?' · média '+brl(v/li)+'/L':''}</span><span class="hmo">${po}</span></summary><div class="scroll"><table class="t stack">${abTable(lm)}</table></div></details>`}).join('')
+    :'<p class="empty">Nenhum mês anterior lançado ainda. Para lançar abastecimentos de meses passados, escolha a data no formulário. Quando dezembro terminar, ele entra aqui sozinho.</p>';
 }
+$('aHist').addEventListener('toggle',e=>{const d=e.target.closest('details[data-m]');if(d){if(d.open)histOpen.add(d.dataset.m);else histOpen.delete(d.dataset.m)}},true);
+$('aHist').onclick=e=>{const b=e.target.closest('[data-ad]');if(!b)return;if(b.dataset.c){S.abast=S.abast.filter(x=>x.id!==b.dataset.ad);save();if(cloud)api({action:'del',table:'abast',id:b.dataset.ad});render()}else{b.dataset.c=1;b.textContent='Confirmar'}};
 $('aTab').onclick=e=>{const b=e.target.closest('[data-ad]');if(!b)return;if(b.dataset.c){S.abast=S.abast.filter(x=>x.id!==b.dataset.ad);save();if(cloud)api({action:'del',table:'abast',id:b.dataset.ad});render()}else{b.dataset.c=1;b.textContent='Confirmar'}};
 const OLD_SEED={ben:[36,30,0,28,0,0,32,34],eq2:[0,22,31,0,0,0,26,30],dim:[30,35,0,40,0,0,29,33]};
 const OLD_TXT=['Executou 34 m de rede PEAD e reaterro da vala.','Troca de ramal e recomposição de calçada. Chuva leve à tarde.','Sem avanço por causa da chuva; limpeza e organização da frente.'];
