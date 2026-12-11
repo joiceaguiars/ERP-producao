@@ -510,7 +510,7 @@ const preco=()=>{const l=Number($('aLit').value),v=Number($('aVal').value);$('aP
 $('aLit').oninput=preco;$('aVal').oninput=preco;
 $('abForm').onsubmit=e=>{e.preventDefault();
   const a={id:uid(),data:$('aData').value,obra:$('aObra').value,eq:$('aEq').value,vei:$('aVei').value.trim(),comb:$('aComb').value,lit:Number($('aLit').value),val:Number($('aVal').value),km:$('aKm').value===''?null:Number($('aKm').value),posto:$('aPosto').value.trim(),obs:$('aObs').value.trim()};
-  if(!a.data||!a.obra||!a.vei)return;S.abast.push(a);save();$('aPreco').textContent='';if(mk(a.data)<aMes){histOpen.add(mk(a.data));$('aPreco').textContent='Salvo no histórico de '+mesNome(mk(a.data))+'.'}if(cloud)api({action:'add',table:'abast',row:abTo(a)});['aLit','aVal','aKm','aObs'].forEach(i=>$(i).value='');render()};
+  if(!a.data||!a.obra||!a.vei)return;S.abast.push(a);save();$('aPreco').textContent='';if(mk(a.data)<aMes){$('aPreco').textContent='Salvo no histórico de '+mesNome(mk(a.data))+'. Clique no mês, abaixo, para ver os lançamentos.'}if(cloud)api({action:'add',table:'abast',row:abTo(a)});['aLit','aVal','aKm','aObs'].forEach(i=>$(i).value='');render()};
 $('aFilt').onchange=renderAb;
 function abTable(l){const val=l.reduce((s,a)=>s+Number(a.val||0),0),lit=l.reduce((s,a)=>s+Number(a.lit||0),0);
   return l.length?`<thead><tr><th>Data</th><th>Obra</th><th>Veículo</th><th>Combustível</th><th class="r">Litros</th><th class="r">R$/L</th><th class="r">Valor</th><th class="r">Km/hor.</th><th></th></tr></thead><tbody>`+
