@@ -292,8 +292,8 @@ table.g{border-collapse:collapse;font-size:14px}
     <p id="rMsg" role="status" style="margin:0;font-weight:600;color:var(--good)"></p>
     </div>
   </form>
-  <div class="card"><div class="chead"><h2 style="font-size:28px">Registros do mês</h2><select id="rFilt" aria-label="Filtrar por equipe"></select></div><div class="eqkey" id="eqKey"></div><div class="rlist" id="rList"></div>
-  <div class="chead" style="margin-top:28px"><h2 style="font-size:24px">Histórico por mês</h2><span class="pill">meses anteriores</span></div>
+  <div class="card"><div class="chead"><h3>Registros do mês</h3><select id="rFilt" aria-label="Filtrar por equipe"></select></div><div class="eqkey" id="eqKey"></div><div class="rlist" id="rList"></div>
+  <div class="chead" style="margin-top:22px"><h3>Histórico por mês</h3><span class="pill">meses anteriores</span></div>
   <div id="rHist" class="hist"></div></div>
 </div>
 </section>
@@ -431,8 +431,9 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}
 </style>
 <section class="view" id="v-abastecimento" hidden>
 <div class="ab">
-  <form class="card form" id="abForm">
-    <h2 style="font-size:28px">Novo abastecimento</h2>
+  <form class="card form fold" id="abForm">
+    <button type="button" class="fhead" aria-expanded="false"><span>＋ Lançar abastecimento</span><i>▾</i></button>
+    <div class="fbody">
     <div class="two"><label>Data<input type="date" id="aData" required></label><label>Obra<select id="aObra" required></select></label></div>
     <label>Veículo / máquina<input id="aVei" list="veiList" placeholder="Ex.: Strada ABC-1D23" required></label><datalist id="veiList"></datalist>
     <div class="two"><label>Combustível<select id="aComb"><option>Diesel S10</option><option>Diesel S500</option><option>Gasolina</option><option>Etanol</option><option>Arla 32</option></select></label><label>Equipe<select id="aEq"></select></label></div>
@@ -441,12 +442,13 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}
     <label>Observação<input id="aObs"></label>
     <p class="note" id="aPreco" style="margin:0"></p>
     <button class="btn pri" type="submit">Salvar abastecimento</button>
+    </div>
   </form>
   <div class="card">
-    <div class="chead"><h2 style="font-size:28px">Lançamentos do mês</h2><div class="tools"><span class="pill" id="aMesLbl"></span><label>Obra<select id="aFilt"></select></label></div></div>
-    <div class="sums" id="aSums"></div>
-    <div class="scroll"><table class="t stack" id="aTab"></table></div>
-    <div class="chead" style="margin-top:28px"><h2 style="font-size:24px">Histórico por mês</h2><span class="pill">meses anteriores</span></div>
+    <div class="chead"><h3>Lançamentos do mês</h3><div class="tools"><span class="pill" id="aMesLbl"></span><select id="aFilt" aria-label="Filtrar por obra" class="sel-sm"></select></div></div>
+    <div class="sums sm" id="aSums"></div>
+    <div class="alist" id="aTab"></div>
+    <div class="chead" style="margin-top:22px"><h3>Histórico por mês</h3><span class="pill">meses anteriores</span></div>
     <div id="aHist" class="hist"></div>
   </div>
 </div>
@@ -658,6 +660,42 @@ input::-webkit-calendar-picker-indicator{filter:invert(1)}
   .agenda .chip.pago{background:var(--good)}.agenda .chip.atr{background:var(--bad)}.agenda .chip.hoje{background:var(--rust)}
   .agdia{display:flex}
 }
+
+/* listas compactas: abastecimento e produção */
+.ab{grid-template-columns:minmax(0,1fr)!important}
+.sel-sm{min-height:36px;padding:5px 10px;font-size:14px;border-radius:99px}
+.sums.sm{gap:8px;margin-bottom:12px}
+.sums.sm div{padding:6px 12px;font-size:12px;color:var(--mute);border-radius:12px}
+.sums.sm b{font-size:15px;color:var(--ink)}
+.alist{display:flex;flex-direction:column;border:1px solid #262626;border-radius:16px;overflow:hidden}
+.arow{display:grid;grid-template-columns:34px minmax(0,1fr) auto 30px;gap:2px 10px;align-items:center;padding:7px 6px 7px 8px;border-bottom:1px solid #222;border-left:3px solid var(--oc);font-size:13px}
+.arow:nth-child(even){background:#131313}
+.ad{font-weight:700;font-size:15px;line-height:1;text-align:center}
+.ad small{display:block;font-size:10px;color:var(--mute);font-weight:500;margin-top:2px}
+.am b{display:block;font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}
+.am small{display:block;font-size:11.5px;color:var(--mute);line-height:1.35;overflow-wrap:anywhere}
+.av{font-size:13.5px;white-space:nowrap}
+.arow .x{min-height:28px;padding:2px 6px;font-size:12px}
+.atot{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;font-size:12.5px;background:#1a1a1a;color:var(--mute)}
+.atot b{color:var(--ink)}
+.rlist{gap:6px}
+.ritem{padding:7px 10px;border-left-width:3px;border-radius:12px;font-size:13px}
+.ritem header{font-size:11.5px;gap:4px 8px;flex-wrap:nowrap;align-items:flex-start}.ritem header>span{line-height:1.6}
+.ritem .tag{font-size:11px;padding:0 7px}
+.ritem p{font-size:13px;margin-top:2px;line-height:1.35}
+.ritem .x{min-height:24px;padding:0 6px;font-size:11.5px}
+.eqkey{font-size:12px}
+.hm summary{padding:9px 12px}
+.hmn{font-size:15px}.hmv{font-size:15px}.hms,.hmo{font-size:12px}
+@media(max-width:480px){.arow{grid-template-columns:30px minmax(0,1fr) auto 26px;gap:2px 8px}}
+
+/* dias menores, caixa de lançar sem gradiente, brilho laranja nas obras */
+.strip{grid-template-columns:repeat(auto-fill,minmax(22px,1fr));gap:3px;margin-top:12px}
+.strip span{font-size:10px;padding:3px 0;line-height:1.5}
+.bal{background:#161616}
+.bal::after{display:none}
+.ocard{background:linear-gradient(150deg,#262626 0%,#161616 55%,#121212 100%)}
+.ocard::after{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,75,0,.22),transparent 70%);pointer-events:none;z-index:0}
 </style>
 <script>
 {
@@ -672,7 +710,7 @@ const $=id=>document.getElementById(id);
 const today=new Date();
 const DECO_PRAIA=`<svg class="deco a" viewBox="0 0 320 200" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="250" cy="48" r="26"/><path d="M250 8v8M250 80v8M210 48h8M282 48h8M222 20l6 6M272 70l6 6M278 20l-6 6M228 70l-6 6"/><path d="M60 150c30-30 90-34 130-10 22 13 40 14 60 6"/><path d="M118 132c2-36 8-62 22-88"/><path d="M140 44c-18-12-42-10-58 4 20-2 38 2 52 10M140 44c4-20 22-32 44-30-14 8-24 18-30 30M140 44c18-6 38 0 50 16-18-6-34-6-48-2M140 44c-10 8-18 22-18 38 8-14 16-24 26-30"/><path d="M0 174c20-8 40-8 60 0s40 8 60 0 40-8 60 0 40 8 60 0 40-8 60 0M30 194c20-8 40-8 60 0s40 8 60 0 40-8 60 0 40 8 60 0"/></svg><svg class="deco b" viewBox="0 0 120 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 14c10-6 20-6 30 0s20 6 30 0 20-6 30 0 14 4 22 2M4 30c10-6 20-6 30 0s20 6 30 0 20-6 30 0 14 4 22 2"/></svg>`;
 const DECO_CIDADE=`<svg class="deco a" viewBox="0 0 320 200" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M0 196h320"/><path d="M14 196V120h42v76M70 196V70h46v126M70 70l23-24 23 24M128 196V100h34v96M176 196V40h50v156M190 40V24h22v16M240 196V112h40v84M290 196V140h26v56"/><path d="M24 132h8M40 132h8M24 150h8M40 150h8M24 168h8M40 168h8M82 86h8M98 86h8M82 104h8M98 104h8M82 122h8M98 122h8M82 140h8M98 140h8M82 158h8M98 158h8M138 114h14M138 132h14M138 150h14M188 56h10M206 56h10M188 76h10M206 76h10M188 96h10M206 96h10M188 116h10M206 116h10M188 136h10M206 136h10M188 156h10M206 156h10M250 126h20M250 144h20M250 162h20"/></svg><svg class="deco b" viewBox="0 0 120 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 36h116M10 36V20h14v16M30 36V8h16v28M52 36V16h12v20M70 36V4h18v32M94 36V18h16v18"/></svg>`;
-const decoOf=o=>/ilha|praia|bela/i.test(o.nome)?DECO_PRAIA:DECO_CIDADE;
+const decoOf=o=>'';
 const DEF_TIPOS=[['110 mm',65,46],['125 mm',65,46],['180 mm',50,36],['250 mm',46,33],['315 mm',46,33],['355 mm',42,30],['450 mm',40,29]];
 const defTipos=()=>DEF_TIPOS.map(([n,m,mr])=>({id:'t'+n.replace(/\D/g,''),nome:n,m,mr}));
 function seed(){
@@ -840,7 +878,7 @@ const aMes=ymd(today).slice(0,7);$('aMesLbl').textContent='Mês atual: '+today.t
 function fillAb(){
   const ob=S.obras.map(o=>`<option value="${esc(o.id)}">${esc(o.nome)}</option>`).join('');
   const keep=$('aObra').value;$('aObra').innerHTML=ob;if(keep&&S.obras.some(o=>o.id===keep))$('aObra').value=keep;
-  const fk=$('aFilt').value;$('aFilt').innerHTML='<option value="">Todas</option>'+ob;$('aFilt').value=S.obras.some(o=>o.id===fk)?fk:'';
+  const fk=$('aFilt').value;$('aFilt').innerHTML='<option value="">Todas as obras</option>'+ob;$('aFilt').value=S.obras.some(o=>o.id===fk)?fk:'';
   fillAbEq();
   $('veiList').innerHTML=[...new Set(S.abast.map(a=>a.vei))].map(v=>`<option value="${esc(v)}">`).join('');
 }
@@ -853,9 +891,11 @@ $('abForm').onsubmit=e=>{e.preventDefault();
   if(!a.data||!a.obra||!a.vei)return;S.abast.push(a);save();$('aPreco').textContent='';if(mk(a.data)<aMes){$('aPreco').textContent='Salvo no histórico de '+mesNome(mk(a.data))+'. Clique no mês, abaixo, para ver os lançamentos.'}if(cloud)api({action:'add',table:'abast',row:abTo(a)});['aLit','aVal','aKm','aObs'].forEach(i=>$(i).value='');render()};
 $('aFilt').onchange=renderAb;
 function abTable(l){const val=l.reduce((s,a)=>s+Number(a.val||0),0),lit=l.reduce((s,a)=>s+Number(a.lit||0),0);
-  return l.length?`<thead><tr><th>Data</th><th>Obra</th><th>Veículo</th><th>Combustível</th><th class="r">Litros</th><th class="r">R$/L</th><th class="r">Valor</th><th class="r">Km/hor.</th><th></th></tr></thead><tbody>`+
-    l.map(a=>`<tr><td data-l="Data" class="num">${parse(a.data).toLocaleDateString('pt-BR')}</td><td data-l="Obra">${esc(obName(a.obra))}${a.eq?'<div class="note">'+esc(eqName(a.eq))+'</div>':''}</td><td data-l="Veículo">${esc(a.vei)}${a.posto?'<div class="note">'+esc(a.posto)+'</div>':''}${a.obs?'<div class="note">'+esc(a.obs)+'</div>':''}</td><td data-l="Combustível">${esc(a.comb)}</td><td data-l="Litros" class="r num">${fmt(Number(a.lit||0))}</td><td data-l="R$/L" class="r num">${a.lit?brl(a.val/a.lit):'—'}</td><td data-l="Valor" class="r num"><b>${brl(Number(a.val||0))}</b></td><td data-l="Km/hor." class="r num">${a.km==null?'—':fmt(a.km)}</td><td><button class="x" data-ad="${esc(a.id)}">Excluir</button></td></tr>`).join('')+
-    `</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td class="r num" data-l="Litros">${fmt(lit)}</td><td></td><td class="r num" data-l="Valor">${brl(val)}</td><td></td><td></td></tr></tfoot>`:'<tbody><tr><td class="empty">Nenhum abastecimento neste mês.</td></tr></tbody>'}
+  if(!l.length)return '<p class="empty">Nenhum abastecimento neste mês.</p>';
+  return l.map(a=>{const cor=(gruposG().find(g=>g.id===a.obra)||{}).cor||'#9a9a9a',d=parse(a.data);
+    const det=[esc(obName(a.obra))+(a.eq?' · '+esc(eqName(a.eq)):''),esc(a.comb),fmt(Number(a.lit||0))+' L',a.lit?brl(a.val/a.lit)+'/L':'',a.km==null?'':'km '+fmt(a.km),a.posto?esc(a.posto):'',a.obs?esc(a.obs):''].filter(Boolean).join(' · ');
+    return `<div class="arow" style="--oc:${cor}"><div class="ad num">${pad(d.getDate())}<small>${pad(d.getMonth()+1)}</small></div><div class="am"><b>${esc(a.vei)}</b><small>${det}</small></div><b class="av num">${brl(Number(a.val||0))}</b><button class="x" data-ad="${esc(a.id)}" aria-label="Excluir abastecimento" title="Excluir">✕</button></div>`}).join('')+
+    `<div class="atot"><span>${l.length} ${l.length===1?'abastecimento':'abastecimentos'} · ${fmt(lit)} L</span><b class="num">Total ${brl(val)}</b></div>`}
 const mesNome=m=>{const[y,mm]=m.split('-').map(Number);return new Date(y,mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())};
 let histOpen=new Set();
 function renderAb(){
@@ -868,7 +908,7 @@ function renderAb(){
   const ids=[...new Set(old.map(a=>a.obra))];
   $('aHist').innerHTML=meses.length?meses.map(m=>{const lm=old.filter(a=>mk(a.data)===m).sort((a,b)=>b.data.localeCompare(a.data)),v=lm.reduce((s,a)=>s+Number(a.val||0),0),li=lm.reduce((s,a)=>s+Number(a.lit||0),0);
     const po=ids.map(id=>{const x=lm.filter(a=>a.obra===id).reduce((s,a)=>s+Number(a.val||0),0);return x?`<span>${esc(obName(id))}: <b class="num">${brl(x)}</b></span>`:''}).filter(Boolean).join('');
-    return `<details class="hm" data-m="${m}"${histOpen.has(m)?' open':''}><summary><span class="hmn">${mesNome(m)}</span><span class="hmv num">${brl(v)}</span><span class="hms">${fmt(li)} L · ${lm.length} ${lm.length===1?'abastecimento':'abastecimentos'}${li?' · média '+brl(v/li)+'/L':''}</span><span class="hmo">${po}</span></summary><div class="scroll"><table class="t stack">${abTable(lm)}</table></div></details>`}).join('')
+    return `<details class="hm" data-m="${m}"${histOpen.has(m)?' open':''}><summary><span class="hmn">${mesNome(m)}</span><span class="hmv num">${brl(v)}</span><span class="hms">${fmt(li)} L · ${lm.length} ${lm.length===1?'abastecimento':'abastecimentos'}${li?' · média '+brl(v/li)+'/L':''}</span><span class="hmo">${po}</span></summary><div class="alist" style="margin:8px 10px 10px">${abTable(lm)}</div></details>`}).join('')
     :'<p class="empty">Nenhum mês anterior lançado ainda. Para lançar abastecimentos de meses passados, escolha a data no formulário. Quando dezembro terminar, ele entra aqui sozinho.</p>';
 }
 $('aHist').addEventListener('toggle',e=>{const d=e.target.closest('details[data-m]');if(d){if(d.open)histOpen.add(d.dataset.m);else histOpen.delete(d.dataset.m)}},true);
@@ -921,7 +961,7 @@ const eqColor=id=>{const i=allEq().findIndex(e=>e.id===id);return i<0?'#9a9a9a':
 function renderRdo(){$('eqKey').innerHTML=allEqP().map(e=>`<span style="--acc:${eqColor(e.id)}"><i></i>${esc(e.nome)}</span>`).join('');const f=$('rFilt').value;
   const lg=Object.entries(S.prod).filter(([k,v])=>v!==''&&v!==null&&!isNaN(Number(v))).map(([k,v])=>{const[eq,data]=k.split('|');return{id:'lg:'+k,eq,data,m:Number(v),txt:'Lançamento antigo, feito direto na tela Produção diária (versão anterior do site). Se não for real, exclua.',lg:1}});
   const l=[...S.rdo,...lg].filter(x=>!f||x.eq===f).sort((a,b)=>b.data.localeCompare(a.data));
-  const item=x=>{const tp=x.tipo===REP?'':x.tipo?tipoName(x.eq,x.tipo)+(x.rocha?' · com rocha':''):'';return `<div class="ritem" style="--acc:${eqColor(x.eq)}"><header><span>${x.lg?'<b style="color:var(--rust)">Antigo · </b>':''}<span class="tag">${esc(eqName(x.eq))}</span> · ${parse(x.data).toLocaleDateString('pt-BR')}${x.m!==null&&x.m!==undefined?' · <span class="num">'+fmt(x.m)+' m</span>':''}${x.tipo===REP?' · <b style="color:var(--good)">reposição (diária)</b>':''}${tp?' · rede '+esc(tp):''}</span><button class="x" data-del="${esc(x.id)}" aria-label="Excluir registro">Excluir</button></header><p>${esc(x.txt)}</p></div>`};
+  const item=x=>{const tp=x.tipo===REP?'':x.tipo?tipoName(x.eq,x.tipo)+(x.rocha?' · com rocha':''):'';return `<div class="ritem" style="--acc:${eqColor(x.eq)}"><header><span>${x.lg?'<b style="color:var(--rust)">Antigo · </b>':''}<span class="tag">${esc(eqName(x.eq))}</span> · ${parse(x.data).toLocaleDateString('pt-BR')}${x.m!==null&&x.m!==undefined?' · <span class="num">'+fmt(x.m)+' m</span>':''}${x.tipo===REP?' · <b style="color:var(--good)">reposição (diária)</b>':''}${tp?' · rede '+esc(tp):''}</span><button class="x" data-del="${esc(x.id)}" aria-label="Excluir registro" title="Excluir">✕</button></header><p>${esc(x.txt)}</p></div>`};
   const cm=ymd(today).slice(0,7),cur=l.filter(x=>mk(x.data)>=cm),old=l.filter(x=>mk(x.data)<cm);
   $('rList').innerHTML=cur.map(item).join('')||'<p class="empty">Nenhum registro neste mês ainda.</p>';
   const meses=[...new Set(old.map(x=>mk(x.data)))].sort().reverse();
@@ -1076,10 +1116,10 @@ $('pPrev').onclick=()=>{pM=addM(pM,-1);renderPg()};$('pNext').onclick=()=>{pM=ad
 cReset();
 function fold(id,open){const f=$(id);f.classList.toggle('open',open);f.querySelector('.fhead').setAttribute('aria-expanded',open)}
 document.addEventListener('click',e=>{const h=e.target.closest('.fhead');if(h){const f=h.closest('.fold');fold(f.id,!f.classList.contains('open'))}});
-let openRdo=false,openConta=false;document.addEventListener('click',e=>{if(e.target.closest('#goConta'))openConta=true;if(e.target.closest('.hd')&&!e.target.matches('input')){const i=$('dia');try{i.showPicker()}catch(_){i.focus()}}});
+let openRdo=false,openConta=false,openAb=false;document.addEventListener('click',e=>{const a=e.target.closest('a[href="#abastecimento"]');if(a&&!a.closest('.nav'))openAb=true});document.addEventListener('click',e=>{if(e.target.closest('#goConta'))openConta=true;if(e.target.closest('.hd')&&!e.target.matches('input')){const i=$('dia');try{i.showPicker()}catch(_){i.focus()}}});
 const views={painel:['v-painel','v-painel2','v-painel5','v-painel4','v-painel3'],pagamentos:['v-pagamentos'],rdo:['v-rdo'],abastecimento:['v-abastecimento'],equipes:['v-equipes']};
 function route(){const v=views[location.hash.slice(1)]?location.hash.slice(1):'painel';
-  if(v==='rdo'){fold('rdoForm',openRdo);openRdo=false}if(v==='pagamentos'&&!cEdit){fold('cForm',openConta);openConta=false}scrollTo(0,0);
+  if(v==='rdo'){fold('rdoForm',openRdo);openRdo=false}if(v==='pagamentos'&&!cEdit){fold('cForm',openConta);openConta=false}if(v==='abastecimento'){fold('abForm',openAb);openAb=false}scrollTo(0,0);
   document.body.dataset.v=v;document.querySelectorAll('.view').forEach(s=>s.hidden=!views[v].includes(s.id));
   document.querySelectorAll('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)||a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
   document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
