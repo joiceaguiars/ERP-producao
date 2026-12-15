@@ -205,8 +205,8 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
   <div class="fuel">
     <div class="tot"><div class="note" style="color:rgba(255,255,255,.75)">Valor total</div><div class="big num" id="fTot">R$ 0</div>
       <div class="kv"><span>Litros</span><b class="num" id="fLit"></b><span>Abastecimentos</span><b class="num" id="fQtd"></b><span>Preço médio</span><b class="num" id="fMed"></b></div></div>
-    <div><div class="note" style="margin-bottom:10px">Por obra</div><div id="fObras"></div></div>
-    <div><div class="note" style="margin-bottom:10px">Últimos lançamentos</div><ul class="list" id="fUlt"></ul><a class="btn pri" href="#abastecimento" style="text-decoration:none;display:inline-flex;align-items:center;margin-top:12px">Lançar abastecimento</a></div>
+    <div hidden><div id="fObras"></div><ul id="fUlt"></ul></div>
+    <a class="btn pri fgo" href="#abastecimento">＋ Lançar abastecimento</a>
   </div>
 </div>
 </section>
@@ -699,6 +699,14 @@ input::-webkit-calendar-picker-indicator{filter:invert(1)}
 .bal::after{display:none}
 .ocard{background:linear-gradient(165deg,#1d1d1d 0%,#151515 60%,#111 100%)}
 .ocard::after{content:"";position:absolute;left:-12%;top:-28%;width:85%;height:75%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,110,40,.22),rgba(255,75,0,.08) 45%,transparent 72%);filter:blur(40px);pointer-events:none;z-index:0}
+
+/* abastecimento no painel: só o total */
+#fSeg button{font-size:12px;min-height:30px;padding:4px 11px}
+.fuel{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+.fuel .tot{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;max-width:560px}
+.fuel .tot .kv{grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;justify-content:stretch;border-top:1px solid #333;padding-top:10px;margin-top:8px}
+.fuel .tot .kv b{text-align:right}
+.fgo{text-decoration:none;display:inline-flex;align-items:center;justify-self:start}
 </style>
 <script>
 {
@@ -868,7 +876,7 @@ function renderFuelPanel(){
   if(fObra&&!S.obras.some(o=>o.id===fObra))fObra='';
   $('fSeg').innerHTML=[['','Todas'],...S.obras.map(o=>[o.id,o.nome])].map(([id,n])=>`<button type="button" data-fo="${esc(id)}" aria-pressed="${id===fObra}">${esc(n)}</button>`).join('');
   const l=all.filter(a=>!fObra||a.obra===fObra),val=l.reduce((s,a)=>s+Number(a.val||0),0),lit=l.reduce((s,a)=>s+Number(a.lit||0),0);
-  $('fTitle').textContent='Abastecimentos de '+today.toLocaleDateString('pt-BR',{month:'long'})+' (mês atual)';
+  $('fTitle').textContent='Abastecimentos de '+today.toLocaleDateString('pt-BR',{month:'long'});
   $('fTot').textContent=brl(val);$('fLit').textContent=fmt(lit)+' L';$('fQtd').textContent=l.length;$('fMed').textContent=lit?brl(val/lit)+'/L':'—';
   const tot=all.reduce((s,a)=>s+Number(a.val||0),0)||1;
   $('fObras').innerHTML=S.obras.map(o=>{const v=all.filter(a=>a.obra===o.id).reduce((s,a)=>s+Number(a.val||0),0),li=all.filter(a=>a.obra===o.id).reduce((s,a)=>s+Number(a.lit||0),0);
