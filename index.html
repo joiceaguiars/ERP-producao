@@ -26,6 +26,13 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--rust);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 [hidden]{display:none!important}
+.card.fold{padding:0;overflow:hidden;gap:0}
+.fold .fhead{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;background:var(--rust);color:#fff;padding:14px 18px;min-height:52px;font:600 18px Fraunces,serif;text-align:left;cursor:pointer}
+.fold .fhead i{font-style:normal;transition:transform .2s}
+.fold.open .fhead i{transform:rotate(180deg)}
+.fold .fbody{display:none;flex-direction:column;gap:12px;padding:18px}
+.fold.open .fbody{display:flex}
+.fold.open .fbody{max-width:720px}
 .scroll{overflow-x:auto;max-width:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -150,6 +157,30 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
 </section>
 
 <style>
+.ppan{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:1150px){.ppan{grid-template-columns:minmax(0,240px) minmax(0,1fr)}.ppan>:last-child{grid-column:1/-1}}
+.ppan .tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.ppan .tiles div{background:var(--soft);border-radius:10px;padding:10px 14px}
+.ppan .tiles small{display:block;font-size:13px;color:var(--mute)}
+.ppan .tiles b{font-size:22px;white-space:nowrap}
+.ppan .tiles .dk{background:var(--green);color:#fff}.ppan .tiles .dk small{color:rgba(255,255,255,.7)}
+.nextp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.nextp li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.nextp .d{font:600 20px Fraunces,serif;min-width:34px;text-align:center}
+.nextp small{color:var(--mute);font-size:13px;display:block}
+@media(max-width:760px){.ppan{grid-template-columns:minmax(0,1fr)}.ppan .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.ppan .tiles b{font-size:16px}}
+</style>
+<section class="view" id="v-painel5">
+<div class="card">
+  <div class="chead"><h3 id="ppT">Pagamentos do mês</h3><a href="#pagamentos" class="pill" style="text-decoration:none">abrir agenda</a></div>
+  <div class="ppan">
+    <div class="tiles"><div class="dk"><small>A pagar no mês</small><b class="num" id="ppAberto"></b></div><div><small>Já pago</small><b class="num" id="ppPago"></b></div><div><small>Previsto no mês</small><b class="num" id="ppPrev"></b></div></div>
+    <div><div class="note" style="margin-bottom:8px">Gasto do mês por obra</div><div id="ppViz"></div></div>
+    <div><div class="note" style="margin-bottom:8px">Próximos vencimentos</div><ul class="nextp" id="ppNext"></ul></div>
+  </div>
+</div>
+</section>
+<style>
 .fuel{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 .fuel .tot{background:var(--green);color:#fff;border-radius:12px;padding:16px}
 .fuel .tot .big{color:#fff;font-size:clamp(32px,4vw,44px)}
@@ -176,30 +207,6 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
 </div>
 </section>
 
-<style>
-.ppan{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
-@media(max-width:1150px){.ppan{grid-template-columns:minmax(0,240px) minmax(0,1fr)}.ppan>:last-child{grid-column:1/-1}}
-.ppan .tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.ppan .tiles div{background:var(--soft);border-radius:10px;padding:10px 14px}
-.ppan .tiles small{display:block;font-size:13px;color:var(--mute)}
-.ppan .tiles b{font-size:22px;white-space:nowrap}
-.ppan .tiles .dk{background:var(--green);color:#fff}.ppan .tiles .dk small{color:rgba(255,255,255,.7)}
-.nextp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.nextp li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-.nextp .d{font:600 20px Fraunces,serif;min-width:34px;text-align:center}
-.nextp small{color:var(--mute);font-size:13px;display:block}
-@media(max-width:760px){.ppan{grid-template-columns:minmax(0,1fr)}.ppan .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.ppan .tiles b{font-size:16px}}
-</style>
-<section class="view" id="v-painel5">
-<div class="card">
-  <div class="chead"><h3 id="ppT">Pagamentos do mês</h3><a href="#pagamentos" class="pill" style="text-decoration:none">abrir agenda</a></div>
-  <div class="ppan">
-    <div class="tiles"><div class="dk"><small>A pagar no mês</small><b class="num" id="ppAberto"></b></div><div><small>Já pago</small><b class="num" id="ppPago"></b></div><div><small>Previsto no mês</small><b class="num" id="ppPrev"></b></div></div>
-    <div><div class="note" style="margin-bottom:8px">Gasto do mês por obra</div><div id="ppViz"></div></div>
-    <div><div class="note" style="margin-bottom:8px">Próximos vencimentos</div><ul class="nextp" id="ppNext"></ul></div>
-  </div>
-</div>
-</section>
 
 <style>
 .row3b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
@@ -246,7 +253,7 @@ table.g{border-collapse:collapse;font-size:14px}
 
 
 <style>
-.rdo{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
+.rdo{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
 .form{display:flex;flex-direction:column;gap:12px}
 .form textarea{min-height:120px;resize:vertical}
 .rlist{display:flex;flex-direction:column;gap:10px}
@@ -264,8 +271,9 @@ table.g{border-collapse:collapse;font-size:14px}
 </style>
 <section class="view" id="v-rdo" hidden>
 <div class="rdo">
-  <form class="card form" id="rdoForm">
-    <h2 style="font-size:28px">Lançar produção do dia</h2>
+  <form class="card form fold" id="rdoForm">
+    <button type="button" class="fhead" aria-expanded="false"><span>＋ Lançar produção do dia</span><i>▾</i></button>
+    <div class="fbody">
     <p class="note" style="margin:0">Preencha os campos e toque em Salvar. Se a equipe trabalhou em mais de um tipo de rede no dia, salve um lançamento para cada tipo.</p>
     <label>Equipe<select id="rEq" required></select></label>
     <label>Data<input type="date" id="rData" required></label>
@@ -278,6 +286,7 @@ table.g{border-collapse:collapse;font-size:14px}
     <label>O que foi feito / ocorrências<textarea id="rTxt" placeholder="Ex.: executou 50 m de rede, chuva no fim da tarde"></textarea></label>
     <button class="btn pri" type="submit" style="font-size:18px;min-height:52px">Salvar</button>
     <p id="rMsg" role="status" style="margin:0;font-weight:600;color:var(--good)"></p>
+    </div>
   </form>
   <div class="card"><div class="chead"><h2 style="font-size:28px">Registros do mês</h2><select id="rFilt" aria-label="Filtrar por equipe"></select></div><div class="eqkey" id="eqKey"></div><div class="rlist" id="rList"></div>
   <div class="chead" style="margin-top:28px"><h2 style="font-size:24px">Histórico por mês</h2><span class="pill">meses anteriores</span></div>
@@ -318,7 +327,7 @@ table.g{border-collapse:collapse;font-size:14px}
 .pchk.on{background:var(--good);border-color:var(--good)}
 .ptot{display:flex;justify-content:space-between;padding:10px 12px;font-size:14px;background:var(--soft)}
 @media(max-width:480px){.prow{grid-template-columns:38px minmax(0,1fr) 36px;font-size:13px}.prow .pv{grid-column:2;grid-row:2;flex-direction:row;justify-content:space-between;align-items:center}.prow .pchk{grid-column:3;grid-row:1/3}.prow .pd{grid-row:1/3}}
-.pg{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
+.pg{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
 .monthnav{display:flex;align-items:center;gap:8px}
 .monthnav button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:44px;min-height:44px;font-size:18px}
 .monthnav b{font-family:Fraunces,serif;font-size:22px;min-width:190px;text-align:center}
@@ -350,8 +359,9 @@ table.g{border-collapse:collapse;font-size:14px}
 </style>
 <section class="view" id="v-pagamentos" hidden>
 <div class="pg">
-  <form class="card form" id="cForm">
-    <h2 style="font-size:28px" id="cFormT">Nova conta a pagar</h2>
+  <form class="card form fold" id="cForm">
+    <button type="button" class="fhead" aria-expanded="false"><span id="cFormT">＋ Nova conta a pagar</span><i>▾</i></button>
+    <div class="fbody">
     <label>Descrição<input id="cDesc" required placeholder="Ex.: Aluguel do container"></label>
     <label>Sai de qual obra / centro de custo<select id="cObra"></select></label>
     <div class="two"><label>Categoria<select id="cCat"></select></label>
@@ -367,15 +377,17 @@ table.g{border-collapse:collapse;font-size:14px}
     <button class="btn pri" type="submit" id="cSave">Salvar conta</button>
     <button class="btn" type="button" id="cCancel" hidden>Cancelar edição</button>
     <p id="cMsg" role="status" style="margin:0;font-weight:600;color:var(--good)"></p>
+    </div>
   </form>
   <div class="card">
     <div id="pWarn"></div>
     <div class="chead"><div class="monthnav"><button type="button" id="pPrev" aria-label="Mês anterior">‹</button><b id="pMes"></b><button type="button" id="pNext" aria-label="Próximo mês">›</button></div><button class="pbtn" type="button" id="pHoje">Mês atual</button></div>
     <div class="seg" id="pSeg" role="group" aria-label="Filtrar por obra" style="margin:0 0 12px"></div>
-    <div class="sums" id="pSums"></div>
-    <div class="card" style="margin:6px 0 16px;background:var(--bg)"><div class="chead"><h3 id="pVizT">Visão geral de gastos</h3><span class="pill">todas as obras</span></div><div id="pViz"></div></div>
     <div class="agenda" id="agenda"></div>
     <div class="pleg"><span><i style="background:#e3f3e7"></i>✓ pago</span><span><i style="background:#ffe1d6"></i>⚠ atrasado</span><span><i style="background:var(--rust)"></i>vence hoje</span><span><i style="background:#fff3d6"></i>previsto</span></div>
+    <div class="chead" style="margin-top:22px"><h3 id="pResT">Resumo do mês</h3></div>
+    <div class="sums" id="pSums"></div>
+    <div class="card" style="margin:6px 0 16px;background:var(--bg)"><div class="chead"><h3 id="pVizT">Visão geral de gastos</h3><span class="pill">todas as obras</span></div><div id="pViz"></div></div>
     <div class="chead" style="margin-top:22px"><h3>Contas do mês</h3><span class="note">toque no quadrado para marcar como pago</span></div>
     <div class="plist" id="pTab"></div>
     <div class="chead" style="margin-top:22px"><h3>Contas cadastradas</h3><span class="pill" id="cCount"></span></div>
@@ -727,7 +739,7 @@ $('rdoForm').onsubmit=e=>{e.preventDefault();const ts=tiposOf(obraOf($('rEq').va
   if(r.tipo&&!isR)S.lastTipo[r.eq]=r.tipo;S.rdo.push(r);save();if(cloud)api({action:'add',table:'rdo',row:rdoTo(r)});$('rTxt').value='';$('rM').value='';$('rRocha').checked=false;render();
   const v=P(r.eq,r.data),f=F(r.eq,r.data),x=status(v,f);
   $('rMsg').textContent=isR?`Salvo! Reposição (diária) de ${eqName(r.eq)} em ${parse(r.data).toLocaleDateString('pt-BR')}: o dia conta como meta cumprida 👍`:`Salvo! ${eqName(r.eq)} em ${parse(r.data).toLocaleDateString('pt-BR')}: ${fmt(v)} m no dia, ${pct(f)} da meta ${x[0]}`;};
-$('goRdo').onclick=()=>{$('rData').value=dia;$('rMsg').textContent=''};
+$('goRdo').onclick=()=>{$('rData').value=dia;$('rMsg').textContent='';openRdo=true};
 const EQ_COLORS=['#ff4b00','#3a3a3a','#e89a00','#b8461b','#8a5a3c','#ff8a4c','#6b6b6b','#d4691f'];
 const eqColor=id=>{const i=allEq().findIndex(e=>e.id===id);return i<0?'#9a9a9a':EQ_COLORS[i%EQ_COLORS.length]};
 function renderRdo(){$('eqKey').innerHTML=allEqP().map(e=>`<span style="--acc:${eqColor(e.id)}"><i></i>${esc(e.nome)}</span>`).join('');const f=$('rFilt').value;
@@ -859,7 +871,7 @@ function renderPgPanel(){
 function cFormMode(){const r=$('cRec').value;$('cMensal').hidden=r==='unica';$('cDataL').hidden=r!=='unica';$('cParcL').hidden=r!=='parcelada';$('cIniL').firstChild.textContent=r==='parcelada'?'1ª parcela em':'Começa em';$('cDia').disabled=$('cUlt').checked;$('cData').required=r==='unica'}
 $('cRec').onchange=cFormMode;$('cUlt').onchange=cFormMode;
 function fillCSel(c){const keep=$('cObra').value;$('cObra').innerHTML=gruposG().map(g=>`<option value="${esc(g.id)}">${esc(g.nome)}</option>`).join('');$('cObra').value=gruposG().some(g=>g.id===keep)?keep:'';const cats=[...S.cats];if(c&&c.cat&&!cats.includes(c.cat))cats.push(c.cat);const kc=$('cCat').value;$('cCat').innerHTML=cats.map(x=>`<option>${esc(x)}</option>`).join('');if(cats.includes(kc))$('cCat').value=kc}
-function cReset(){cEdit=null;$('cForm').reset();fillCSel();$('cIni').value=ymd(today).slice(0,7);$('cData').value=ymd(today);$('cFormT').textContent='Nova conta a pagar';$('cSave').textContent='Salvar conta';$('cCancel').hidden=true;cFormMode()}
+function cReset(){cEdit=null;$('cForm').reset();fillCSel();$('cIni').value=ymd(today).slice(0,7);$('cData').value=ymd(today);$('cFormT').textContent='＋ Nova conta a pagar';$('cSave').textContent='Salvar conta';$('cCancel').hidden=true;cFormMode()}
 $('cCancel').onclick=()=>{cReset();$('cMsg').textContent=''};
 $('cForm').onsubmit=e=>{e.preventDefault();const rec=$('cRec').value;
   const c={id:cEdit||uid(),obra:$('cObra').value,desc:$('cDesc').value.trim(),cat:$('cCat').value,forn:$('cForn').value.trim(),val:$('cVal').value===''?null:Number($('cVal').value),dia:Math.min(31,Math.max(1,Number($('cDia').value)||1)),ult:$('cUlt').checked,rec,parc:rec==='parcelada'?Math.max(1,Number($('cParc').value)||1):0,ini:rec==='unica'?'':($('cIni').value||ymd(today).slice(0,7)),data:rec==='unica'?$('cData').value:'',ativo:true};
@@ -868,7 +880,7 @@ $('cForm').onsubmit=e=>{e.preventDefault();const rec=$('cRec').value;
   if(cloud)api({action:i>=0?'upd':'add',table:'contas',row:contaTo(c)});
   $('cMsg').textContent=(i>=0?'Conta atualizada: ':'Conta cadastrada: ')+c.desc+'.';pM=c.rec==='unica'?mk(c.data):c.ini;cReset();render()};
 $('cList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ced){const c=S.contas.find(x=>x.id===b.dataset.ced);if(!c)return;cEdit=c.id;fillCSel(c);$('cObra').value=c.obra||'';$('cDesc').value=c.desc;$('cCat').value=c.cat;$('cForn').value=c.forn;$('cVal').value=c.val==null?'':c.val;$('cRec').value=c.rec;$('cDia').value=c.dia;$('cUlt').checked=c.ult;$('cIni').value=c.ini||ymd(today).slice(0,7);$('cParc').value=c.parc||12;$('cData').value=c.data||ymd(today);$('cFormT').textContent='Editar conta';$('cSave').textContent='Salvar alterações';$('cCancel').hidden=false;cFormMode();$('cForm').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(b.dataset.ced){const c=S.contas.find(x=>x.id===b.dataset.ced);if(!c)return;cEdit=c.id;fillCSel(c);$('cObra').value=c.obra||'';$('cDesc').value=c.desc;$('cCat').value=c.cat;$('cForn').value=c.forn;$('cVal').value=c.val==null?'':c.val;$('cRec').value=c.rec;$('cDia').value=c.dia;$('cUlt').checked=c.ult;$('cIni').value=c.ini||ymd(today).slice(0,7);$('cParc').value=c.parc||12;$('cData').value=c.data||ymd(today);$('cFormT').textContent='Editar conta';fold('cForm',true);$('cSave').textContent='Salvar alterações';$('cCancel').hidden=false;cFormMode();$('cForm').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.cdel){if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmar';return}const id=b.dataset.cdel;S.contas=S.contas.filter(x=>x.id!==id);save();if(cloud)api({action:'del',table:'contas',id});render()}};
 $('pTab').onclick=e=>{const b=e.target.closest('[data-pay]');if(!b)return;const id=b.dataset.pay,pg=S.pagos.find(p=>p.conta===id&&p.mes===pM);
   if(pg){S.pagos=S.pagos.filter(p=>p.id!==pg.id);save();if(cloud)api({action:'del',table:'pagos',id:pg.id})}
@@ -880,8 +892,12 @@ let pObra=null;
 $('pSeg').onclick=e=>{const b=e.target.closest('[data-po]');if(b){pObra=b.dataset.po==='*'?null:b.dataset.po;renderPg()}};
 $('pPrev').onclick=()=>{pM=addM(pM,-1);renderPg()};$('pNext').onclick=()=>{pM=addM(pM,1);renderPg()};$('pHoje').onclick=()=>{pM=ymd(today).slice(0,7);renderPg()};
 cReset();
+function fold(id,open){const f=$(id);f.classList.toggle('open',open);f.querySelector('.fhead').setAttribute('aria-expanded',open)}
+document.addEventListener('click',e=>{const h=e.target.closest('.fhead');if(h){const f=h.closest('.fold');fold(f.id,!f.classList.contains('open'))}});
+let openRdo=false;
 const views={painel:['v-painel','v-painel2','v-painel5','v-painel4','v-painel3'],pagamentos:['v-pagamentos'],rdo:['v-rdo'],abastecimento:['v-abastecimento'],equipes:['v-equipes']};
 function route(){const v=views[location.hash.slice(1)]?location.hash.slice(1):'painel';
+  if(v==='rdo'){fold('rdoForm',openRdo);openRdo=false}if(v==='pagamentos'&&!cEdit)fold('cForm',false);
   document.querySelectorAll('.view').forEach(s=>s.hidden=!views[v].includes(s.id));
   document.querySelectorAll('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)||a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
   document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
