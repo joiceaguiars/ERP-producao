@@ -357,6 +357,8 @@ table.g{border-collapse:collapse;font-size:14px}
 .citem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .citem small{color:var(--mute);font-size:13px}
 .citem .acts{grid-row:1/3;grid-column:2;display:flex;gap:6px}
+.citem{padding:8px 10px;font-size:13.5px}.citem small{font-size:12px}.citem .pbtn{min-height:30px;padding:3px 9px;font-size:12px}
+@media(max-width:480px){.citem{grid-template-columns:minmax(0,1fr)}.citem .acts{grid-row:auto;grid-column:1}}
 .warn{background:#ffe1d6;color:#a8300a;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
 @media(max-width:1440px){.pg{grid-template-columns:minmax(0,1fr)}.pg .form{max-width:640px}}
 @media(max-width:640px){.monthnav b{min-width:0;font-size:18px}}
@@ -364,20 +366,21 @@ table.g{border-collapse:collapse;font-size:14px}
 <section class="view" id="v-pagamentos" hidden>
 <div class="pg">
   <form class="card form fold" id="cForm">
-    <button type="button" class="fhead" aria-expanded="false"><span id="cFormT">＋ Nova conta a pagar</span><i>▾</i></button>
+    <button type="button" class="fhead" aria-expanded="false"><span id="cFormT">＋ Nova conta ou gasto</span><i>▾</i></button>
     <div class="fbody">
     <label>Descrição<input id="cDesc" required placeholder="Ex.: Aluguel do container"></label>
     <label>Sai de qual obra / centro de custo<select id="cObra"></select></label>
     <div class="two"><label>Categoria<select id="cCat"></select></label>
     <label>Valor previsto (R$)<input type="number" id="cVal" min="0" step="0.01" inputmode="decimal" placeholder="Opcional"></label></div>
     <label>Fornecedor / forma de pagamento<input id="cForn" placeholder="Ex.: Stellantis Financiamentos, Nubank, Pix"></label>
-    <label>Como se repete<select id="cRec"><option value="fixa">Todo mês (fixa)</option><option value="parcelada">Parcelada</option><option value="unica">Uma vez só</option></select></label>
+    <label>Como se repete<select id="cRec"><option value="fixa">Todo mês (fixa)</option><option value="parcelada">Parcelada</option><option value="unica">Uma vez só (conta avulsa ou gasto já feito)</option></select></label>
     <div id="cMensal" class="form" style="gap:12px">
       <div class="two"><label>Dia do vencimento<input type="number" id="cDia" min="1" max="31" value="10"></label><label id="cIniL">Começa em<input type="month" id="cIni"></label></div>
       <label class="chk"><input type="checkbox" id="cUlt">Vence no último dia do mês</label>
       <label id="cParcL">Número de parcelas<input type="number" id="cParc" min="1" max="120" value="12"></label>
     </div>
-    <label id="cDataL">Data do vencimento<input type="date" id="cData"></label>
+    <label id="cDataL">Data do vencimento / pagamento<input type="date" id="cData"></label>
+    <label class="chk" id="cPagoL"><input type="checkbox" id="cPago">Já foi pago (registrar como gasto feito)</label>
     <button class="btn pri" type="submit" id="cSave">Salvar conta</button>
     <button class="btn" type="button" id="cCancel" hidden>Cancelar edição</button>
     <p id="cMsg" role="status" style="margin:0;font-weight:600;color:var(--good)"></p>
@@ -394,7 +397,7 @@ table.g{border-collapse:collapse;font-size:14px}
     <div class="card" style="margin:6px 0 16px;background:var(--bg)"><div class="chead"><h3 id="pVizT">Visão geral de gastos</h3><span class="pill">todas as obras</span></div><div id="pViz"></div></div>
     <div class="chead" style="margin-top:22px"><h3>Contas do mês</h3><span class="note">toque no quadrado para marcar como pago</span></div>
     <div class="plist" id="pTab"></div>
-    <div class="chead" style="margin-top:22px"><h3>Contas cadastradas</h3><span class="pill" id="cCount"></span></div>
+    <div class="chead" style="margin-top:22px"><h3>Lançamentos e contas cadastradas</h3><span class="pill" id="cCount"></span></div>
     <div id="cImp"></div>
     <div class="clist" id="cList"></div>
   </div>
@@ -694,8 +697,8 @@ input::-webkit-calendar-picker-indicator{filter:invert(1)}
 .strip span{font-size:10px;padding:3px 0;line-height:1.5}
 .bal{background:#161616}
 .bal::after{display:none}
-.ocard{background:linear-gradient(150deg,#262626 0%,#161616 55%,#121212 100%)}
-.ocard::after{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,75,0,.22),transparent 70%);pointer-events:none;z-index:0}
+.ocard{background:linear-gradient(165deg,#1d1d1d 0%,#151515 60%,#111 100%)}
+.ocard::after{content:"";position:absolute;left:-12%;top:-28%;width:85%;height:75%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,110,40,.22),rgba(255,75,0,.08) 45%,transparent 72%);filter:blur(40px);pointer-events:none;z-index:0}
 </style>
 <script>
 {
@@ -1079,7 +1082,15 @@ function renderPg(){fillCSel(cEdit?S.contas.find(x=>x.id===cEdit):null);
   $('cCount').textContent=S.contas.length+(S.contas.length===1?' conta':' contas');
   $('cImp').innerHTML=S.contas.length?'':`<div class="sample" style="margin-bottom:10px"><span>Quer começar com as 9 contas fixas da ERP (salário, contabilidade, INSS e FGTS, vale, Stradas, SECONCI, cartão e VR/VA), com os valores da sua tabela?</span><button type="button" id="cSeed">Cadastrar essas contas</button></div>`;
   const recTxt=c=>c.rec==='unica'?'Uma vez, em '+(c.data?parse(c.data).toLocaleDateString('pt-BR'):'—'):c.rec==='parcelada'?`Parcelada em ${c.parc}x, ${c.ult?'último dia':'dia '+c.dia}, de ${mesNome(c.ini)} a ${mesNome(addM(c.ini,c.parc-1))}`:`Todo mês, ${c.ult?'último dia':'dia '+c.dia}, desde ${mesNome(c.ini)}`;
-  $('cList').innerHTML=[...S.contas].sort((a,b)=>a.desc.localeCompare(b.desc)).map(c=>`<div class="citem"><span><b>${esc(c.desc)}</b> ${obraTag(c.obra)} <span class="note">· ${esc(c.cat)}${c.forn?' · '+esc(c.forn):''}</span></span><small>${recTxt(c)} · ${c.val!=null?brl(c.val):'valor a definir'}</small><div class="acts"><button type="button" class="pbtn" data-ced="${esc(c.id)}">Editar</button><button type="button" class="pbtn" data-cdel="${esc(c.id)}">Excluir</button></div></div>`).join('')||'<p class="empty">Nenhuma conta cadastrada.</p>';
+  const ci=c=>{const pg=c.rec==='unica'&&S.pagos.find(p=>p.conta===c.id);const venc=c.rec==='unica'&&c.data?parse(c.data):null;
+    return `<div class="citem"><span><b>${esc(c.desc)}</b> ${obraTag(c.obra)} <span class="note">· ${esc(c.cat)}${c.forn?' · '+esc(c.forn):''}</span></span><small>${c.rec==='unica'?(venc?venc.toLocaleDateString('pt-BR'):'—')+' · ':recTxt(c)+' · '}<b class="num" style="color:var(--ink)">${c.val!=null?brl(c.val):'valor a definir'}</b>${c.rec==='unica'?' · <span class="st '+(pg?'pago':venc&&ymd(venc)<ymd(today)?'atr':'prev')+'">'+(pg?'✓ pago':venc&&ymd(venc)<ymd(today)?'⚠ atrasado':'a pagar')+'</span>':''}</small><div class="acts"><button type="button" class="pbtn" data-ced="${esc(c.id)}">Editar</button><button type="button" class="pbtn" data-cdel="${esc(c.id)}">Excluir</button></div></div>`};
+  const rec=S.contas.filter(c=>c.rec!=='unica').sort((a,b)=>(a.ult?32:a.dia)-(b.ult?32:b.dia)),uni=S.contas.filter(c=>c.rec==='unica'&&c.data);
+  const recTot=rec.reduce((a,c)=>a+(c.val||0),0);
+  let h=rec.length?`<details class="hm" data-cm="rec"${cOpen.has('rec')?' open':''}><summary><span class="hmn">Fixas e parceladas</span><span class="hmv num">${brl(recTot)}</span><span class="hms">${rec.length} ${rec.length===1?'conta':'contas'} que se repetem · valor somado por mês</span></summary><div class="clist" style="padding:8px 10px 10px">${rec.map(ci).join('')}</div></details>`:'';
+  const ms=[...new Set(uni.map(c=>mk(c.data)))].sort().reverse();
+  h+=ms.map(m=>{const l=uni.filter(c=>mk(c.data)===m).sort((a,b)=>b.data.localeCompare(a.data)),t=l.reduce((a,c)=>a+(c.val||0),0),np=l.filter(c=>S.pagos.some(p=>p.conta===c.id)).length;
+    return `<details class="hm" data-cm="${m}"${cOpen.has(m)?' open':''}><summary><span class="hmn">${mesNome(m)}</span><span class="hmv num">${brl(t)}</span><span class="hms">${l.length} ${l.length===1?'lançamento avulso':'lançamentos avulsos'} · ${np} ${np===1?'pago':'pagos'}</span></summary><div class="clist" style="padding:8px 10px 10px">${l.map(ci).join('')}</div></details>`}).join('');
+  $('cList').innerHTML=h||'<p class="empty">Nenhuma conta cadastrada.</p>';
 }
 function renderPgPanel(){
   const cm=ymd(today).slice(0,7),oc=ocorr(cm),prev=oc.reduce((a,o)=>a+o.val,0),pago=oc.filter(o=>o.pg).reduce((a,o)=>a+o.val,0);
@@ -1090,17 +1101,19 @@ function renderPgPanel(){
   $('ppNext').innerHTML=nx.map(o=>{const d=parse(o.venc),dd=Math.round((d-parse(ymd(today)))/864e5),q=o.st==='atr'?'<span class="st atr">⚠ atrasado</span>':dd===0?'<span class="st hoje">vence hoje</span>':`<span class="note">em ${dd} ${dd===1?'dia':'dias'}</span>`;
     return `<li><span class="d num">${pad(d.getDate())}<small>${d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}</small></span><span><b>${esc(o.c.desc)}</b>${o.lbl?' <span class="note">'+o.lbl+'</span>':''}<small>${esc(o.c.obra?obName(o.c.obra):'Geral')} · ${esc(o.c.cat)} · ${q}</small></span><b class="num">${o.val?brl(o.val):'a definir'}</b></li>`}).join('')||'<li class="empty">Nenhum pagamento pendente. Cadastre contas na aba Pagamentos.</li>';
 }
-function cFormMode(){const r=$('cRec').value;$('cMensal').hidden=r==='unica';$('cDataL').hidden=r!=='unica';$('cParcL').hidden=r!=='parcelada';$('cIniL').firstChild.textContent=r==='parcelada'?'1ª parcela em':'Começa em';$('cDia').disabled=$('cUlt').checked;$('cData').required=r==='unica'}
+function cFormMode(){const r=$('cRec').value;$('cMensal').hidden=r==='unica';$('cDataL').hidden=r!=='unica';$('cParcL').hidden=r!=='parcelada';$('cIniL').firstChild.textContent=r==='parcelada'?'1ª parcela em':'Começa em';$('cDia').disabled=$('cUlt').checked;$('cData').required=r==='unica';$('cPagoL').hidden=r!=='unica'||!!cEdit}
 $('cRec').onchange=cFormMode;$('cUlt').onchange=cFormMode;
 function fillCSel(c){const keep=$('cObra').value;$('cObra').innerHTML=gruposG().map(g=>`<option value="${esc(g.id)}">${esc(g.nome)}</option>`).join('');$('cObra').value=gruposG().some(g=>g.id===keep)?keep:'';const cats=[...S.cats];if(c&&c.cat&&!cats.includes(c.cat))cats.push(c.cat);const kc=$('cCat').value;$('cCat').innerHTML=cats.map(x=>`<option>${esc(x)}</option>`).join('');if(cats.includes(kc))$('cCat').value=kc}
-function cReset(){cEdit=null;$('cForm').reset();fillCSel();$('cIni').value=ymd(today).slice(0,7);$('cData').value=ymd(today);$('cFormT').textContent='＋ Nova conta a pagar';$('cSave').textContent='Salvar conta';$('cCancel').hidden=true;cFormMode()}
+function cReset(){cEdit=null;$('cForm').reset();fillCSel();$('cIni').value=ymd(today).slice(0,7);$('cData').value=ymd(today);$('cFormT').textContent='＋ Nova conta ou gasto';$('cSave').textContent='Salvar conta';$('cCancel').hidden=true;cFormMode()}
 $('cCancel').onclick=()=>{cReset();$('cMsg').textContent=''};
 $('cForm').onsubmit=e=>{e.preventDefault();const rec=$('cRec').value;
   const c={id:cEdit||uid(),obra:$('cObra').value,desc:$('cDesc').value.trim(),cat:$('cCat').value,forn:$('cForn').value.trim(),val:$('cVal').value===''?null:Number($('cVal').value),dia:Math.min(31,Math.max(1,Number($('cDia').value)||1)),ult:$('cUlt').checked,rec,parc:rec==='parcelada'?Math.max(1,Number($('cParc').value)||1):0,ini:rec==='unica'?'':($('cIni').value||ymd(today).slice(0,7)),data:rec==='unica'?$('cData').value:'',ativo:true};
   if(!c.desc||(rec==='unica'&&!c.data))return;
   const i=S.contas.findIndex(x=>x.id===c.id);if(i>=0)S.contas[i]=c;else S.contas.push(c);save();
   if(cloud)api({action:i>=0?'upd':'add',table:'contas',row:contaTo(c)});
-  $('cMsg').textContent=(i>=0?'Conta atualizada: ':'Conta cadastrada: ')+c.desc+'.';pM=c.rec==='unica'?mk(c.data):c.ini;cReset();render()};
+  const jaPago=i<0&&rec==='unica'&&$('cPago').checked;if(jaPago){const p={id:uid(),conta:c.id,mes:mk(c.data),em:c.data,val:c.val||0};S.pagos.push(p);save();if(cloud)api({action:'add',table:'pagos',row:pagoTo(p)})}
+  $('cMsg').textContent=(i>=0?'Conta atualizada: ':jaPago?'Gasto registrado como pago: ':'Conta cadastrada: ')+c.desc+'.';pM=c.rec==='unica'?mk(c.data):c.ini;cReset();render()};
+let cOpen=new Set();$('cList').addEventListener('toggle',e=>{const d=e.target.closest('details[data-cm]');if(d){if(d.open)cOpen.add(d.dataset.cm);else cOpen.delete(d.dataset.cm)}},true);
 $('cList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ced){const c=S.contas.find(x=>x.id===b.dataset.ced);if(!c)return;cEdit=c.id;fillCSel(c);$('cObra').value=c.obra||'';$('cDesc').value=c.desc;$('cCat').value=c.cat;$('cForn').value=c.forn;$('cVal').value=c.val==null?'':c.val;$('cRec').value=c.rec;$('cDia').value=c.dia;$('cUlt').checked=c.ult;$('cIni').value=c.ini||ymd(today).slice(0,7);$('cParc').value=c.parc||12;$('cData').value=c.data||ymd(today);$('cFormT').textContent='Editar conta';fold('cForm',true);$('cSave').textContent='Salvar alterações';$('cCancel').hidden=false;cFormMode();$('cForm').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.cdel){if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmar';return}const id=b.dataset.cdel;S.contas=S.contas.filter(x=>x.id!==id);save();if(cloud)api({action:'del',table:'contas',id});render()}};
