@@ -395,6 +395,7 @@ table.g{border-collapse:collapse;font-size:14px}
     <div class="chead" style="margin-top:22px"><h3 id="pResT">Resumo do mês</h3></div>
     <div class="sums" id="pSums"></div>
     <div class="card" style="margin:6px 0 16px;background:var(--bg)"><div class="chead"><h3 id="pVizT">Visão geral de gastos</h3><span class="pill">todas as obras</span></div><div id="pViz"></div></div>
+    <div class="card" style="margin:6px 0 16px;background:var(--bg)"><div class="chead"><h3>Gasto total por obra</h3><span class="pill">tudo o que já foi pago</span></div><div id="pTot"></div></div>
     <div class="chead" style="margin-top:22px"><h3>Contas do mês</h3><span class="note">toque no quadrado para marcar como pago</span></div>
     <div class="plist" id="pTab"></div>
     <div class="chead" style="margin-top:22px"><h3>Lançamentos e contas cadastradas</h3><span class="pill" id="cCount"></span></div>
@@ -712,6 +713,8 @@ input::-webkit-calendar-picker-indicator{filter:invert(1)}
 .ppan .tiles b{font-size:clamp(16px,1.6vw,22px);overflow-wrap:anywhere;line-height:1.2}
 .ppan .tiles small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){.ppan .tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ppan .tiles .dk{grid-column:1/-1}.ppan .tiles .dk b{font-size:24px}.ppan .tiles b{font-size:17px!important}.ppan .tiles div{padding:10px 12px}}
+
+.tob .tdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--oc);margin-right:8px;vertical-align:1px}
 </style>
 <script>
 {
@@ -1077,6 +1080,15 @@ function agDay(){const el=$('agDia');if(!el)return;if(!agSel){el.innerHTML='<p c
   const its=agOc.filter(o=>o.venc===agSel),d=parse(agSel);
   el.innerHTML=`<b>${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</b>`+(its.length?its.map(o=>`<div class="agi ${o.st}"><span>${esc(o.c.desc)}${o.lbl?' <span class="note">'+o.lbl+'</span>':''}</span><b class="num">${o.val?brl(o.val):'a definir'}</b><span class="st ${o.st}">${stTxt[o.st]}</span></div>`).join(''):'<p class="note" style="margin:4px 0 0">Nenhuma conta vence neste dia.</p>')}
 document.addEventListener('click',e=>{const c=e.target.closest('#agenda .cell[data-k]');if(!c)return;agSel=c.dataset.k;document.querySelectorAll('#agenda .cell.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');agDay()});
+function renderTotObra(){
+  const gs=gruposG(),rows={};gs.forEach(g=>rows[g.id]={g,t:0,n:0,cats:{},ini:''});
+  S.pagos.forEach(p=>{const c=S.contas.find(x=>x.id===p.conta),v=Number(p.val||(c&&c.val)||0);if(!v)return;
+    const k=c&&rows[c.obra||'']?c.obra||'':'',r=rows[k],cat=c?c.cat||'Sem categoria':'Conta excluída';
+    r.t+=v;r.n++;r.cats[cat]=(r.cats[cat]||0)+v;if(p.mes&&(!r.ini||p.mes<r.ini))r.ini=p.mes});
+  const l=Object.values(rows).filter(r=>r.n).sort((a,b)=>b.t-a.t),tot=l.reduce((a,r)=>a+r.t,0);
+  $('pTot').innerHTML=l.length?`<div class="hist">${l.map(r=>`<details class="hm tob" data-to="${esc(r.g.id)}"${totOpen.has(r.g.id)?' open':''} style="--oc:${r.g.cor}"><summary><span class="hmn"><i class="tdot"></i>${esc(r.g.nome)}</span><span class="hmv num">${brl(r.t)}</span><span class="hms">${r.n} ${r.n===1?'pagamento':'pagamentos'}${r.ini?' · desde '+mesNome(r.ini).toLowerCase():''}</span><span class="hmo">${Math.round(r.t/tot*100)}% do total</span></summary><ul class="gleg" style="padding:10px 14px 12px">${Object.entries(r.cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<li style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(c)}</span><b class="num r">${brl(v)}</b></li>`).join('')}</ul></details>`).join('')}</div><div class="atot" style="border-radius:14px;margin-top:10px"><span>Total pago em todas as obras</span><b class="num">${brl(tot)}</b></div>`
+    :'<p class="empty">Nenhum pagamento marcado como pago ainda. Ao marcar uma conta como paga, o valor entra aqui.</p>'}
+let totOpen=new Set();
 function renderPg(){fillCSel(cEdit?S.contas.find(x=>x.id===cEdit):null);
   $('pWarn').innerHTML=oldScript?'<div class="warn">A planilha ainda está com o código antigo, então as contas não estão sendo salvas nela. Atualize o código do Apps Script (veja as instruções na conversa) e recarregue a página.</div>':'';
   $('pMes').textContent=mesNome(pM);
@@ -1126,7 +1138,7 @@ $('cForm').onsubmit=e=>{e.preventDefault();const rec=$('cRec').value;
   if(cloud)api({action:i>=0?'upd':'add',table:'contas',row:contaTo(c)});
   const jaPago=i<0&&rec==='unica'&&$('cPago').checked;if(jaPago){const p={id:uid(),conta:c.id,mes:mk(c.data),em:c.data,val:c.val||0};S.pagos.push(p);save();if(cloud)api({action:'add',table:'pagos',row:pagoTo(p)})}
   $('cMsg').textContent=(i>=0?'Conta atualizada: ':jaPago?'Gasto registrado como pago: ':'Conta cadastrada: ')+c.desc+'.';pM=c.rec==='unica'?mk(c.data):c.ini;cReset();render()};
-let cOpen=new Set();$('cList').addEventListener('toggle',e=>{const d=e.target.closest('details[data-cm]');if(d){if(d.open)cOpen.add(d.dataset.cm);else cOpen.delete(d.dataset.cm)}},true);
+let cOpen=new Set();$('pTot').addEventListener('toggle',e=>{const d=e.target.closest('details[data-to]');if(d){if(d.open)totOpen.add(d.dataset.to);else totOpen.delete(d.dataset.to)}},true);$('cList').addEventListener('toggle',e=>{const d=e.target.closest('details[data-cm]');if(d){if(d.open)cOpen.add(d.dataset.cm);else cOpen.delete(d.dataset.cm)}},true);
 $('cList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ced){const c=S.contas.find(x=>x.id===b.dataset.ced);if(!c)return;cEdit=c.id;fillCSel(c);$('cObra').value=c.obra||'';$('cDesc').value=c.desc;$('cCat').value=c.cat;$('cForn').value=c.forn;$('cVal').value=c.val==null?'':c.val;$('cRec').value=c.rec;$('cDia').value=c.dia;$('cUlt').checked=c.ult;$('cIni').value=c.ini||ymd(today).slice(0,7);$('cParc').value=c.parc||12;$('cData').value=c.data||ymd(today);$('cFormT').textContent='Editar conta';fold('cForm',true);$('cSave').textContent='Salvar alterações';$('cCancel').hidden=false;cFormMode();$('cForm').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.cdel){if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmar';return}const id=b.dataset.cdel;S.contas=S.contas.filter(x=>x.id!==id);save();if(cloud)api({action:'del',table:'contas',id});render()}};
@@ -1150,7 +1162,7 @@ function route(){const v=views[location.hash.slice(1)]?location.hash.slice(1):'p
   document.querySelectorAll('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)||a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
   document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(v==='painel')document.querySelectorAll('#ocards svg').forEach(drawObra)}
-function render(){fillSelects();rdoBox();fillAb();renderPainel();renderPgPanel();renderGrid();renderRdo();renderAb();renderPg();renderEq()}
+function render(){fillSelects();rdoBox();fillAb();renderPainel();renderPgPanel();renderGrid();renderRdo();renderAb();renderPg();renderTotObra();renderEq()}
 addEventListener('hashchange',route);
 if(cloud){S.rdo=S.rdo.filter(x=>x.c&&!x.ex);S.abast=S.abast.filter(a=>!a.ex);S.prod={};S.sample=false;syncMsg();pull();setInterval(pull,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
 render();route();
