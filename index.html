@@ -363,7 +363,7 @@ table.g{border-collapse:collapse;font-size:14px}
 .citem .acts{grid-row:1/3;grid-column:2;display:flex;gap:6px}
 .warn{background:#ffe1d6;color:#a8300a;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
 @media(max-width:1440px){.pg{grid-template-columns:minmax(0,1fr)}.pg .form{max-width:640px}}
-@media(max-width:640px){.agenda{display:none}.monthnav b{min-width:0;font-size:18px}}
+@media(max-width:640px){.monthnav b{min-width:0;font-size:18px}}
 </style>
 <section class="view" id="v-pagamentos" hidden>
 <div class="pg">
@@ -391,8 +391,8 @@ table.g{border-collapse:collapse;font-size:14px}
     <div id="pWarn"></div>
     <div class="chead"><div class="monthnav"><button type="button" id="pPrev" aria-label="Mês anterior">‹</button><b id="pMes"></b><button type="button" id="pNext" aria-label="Próximo mês">›</button></div><button class="pbtn" type="button" id="pHoje">Mês atual</button></div>
     <div class="seg" id="pSeg" role="group" aria-label="Filtrar por obra" style="margin:0 0 12px"></div>
-    <div class="agenda" id="agenda"></div>
-    <div class="pleg"><span><i style="background:var(--good)"></i>✓ pago</span><span><i style="background:var(--bad)"></i>⚠ atrasado</span><span><i style="background:var(--rust)"></i>vence hoje</span><span><i style="background:#5a5a5a"></i>previsto</span></div>
+    <div class="agenda" id="agenda"></div><div class="agdia" id="agDia"></div>
+    <div class="pleg"><span><i style="background:var(--good)"></i>✓ pago</span><span><i style="background:var(--bad)"></i>⚠ atrasado</span><span><i style="background:var(--rust)"></i>vence hoje</span><span><i style="background:#9a9a9a"></i>previsto</span></div>
     <div class="chead" style="margin-top:22px"><h3 id="pResT">Resumo do mês</h3></div>
     <div class="sums" id="pSums"></div>
     <div class="card" style="margin:6px 0 16px;background:var(--bg)"><div class="chead"><h3 id="pVizT">Visão geral de gastos</h3><span class="pill">todas as obras</span></div><div id="pViz"></div></div>
@@ -640,6 +640,28 @@ input::-webkit-calendar-picker-indicator{filter:invert(1)}
 }
 @media(max-width:380px){.nav a{width:42px;height:42px;min-height:42px}.nav a[aria-current=page]{padding:0 12px}}
 
+
+/* obra: status pequeno, só a cor */
+.ocard .fig{margin:2px 0 8px}
+.ostat,.ostat.up,.ostat.down{background:none;padding:0;margin-top:6px;font-size:13px;font-weight:700;border-radius:0}
+.ostat.up{color:var(--good)}.ostat.down{color:var(--bad)}
+/* agenda: dia escolhido + lista do dia */
+.agenda .cell[data-k]{cursor:pointer}
+.agenda .cell.sel{box-shadow:inset 0 0 0 2px var(--rust)}
+.agdia{display:none;margin-top:10px;background:#141414;border:1px solid #262626;border-radius:18px;padding:12px 14px;flex-direction:column;gap:8px}
+.agdia>b::first-letter{text-transform:uppercase}
+.agi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;font-size:14px;border-top:1px solid #232323;padding-top:8px}
+.agi .st{grid-column:1;justify-self:start;font-size:11px}
+@media(max-width:640px){
+  .agenda{border-radius:16px}
+  .agenda .wd{font-size:0;padding:6px 0}.agenda .wd::after{content:attr(data-s);font-size:12px}
+  .agenda .cell{min-height:50px;padding:3px 2px;flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:3px}
+  .agenda .dn{width:100%;font-size:12px;background:none}
+  .agenda .today .dn{background:var(--rust)}
+  .agenda .chip{font-size:0;width:8px;height:8px;padding:0;border-radius:50%;border-left:0!important;display:block;background:#9a9a9a}
+  .agenda .chip.pago{background:var(--good)}.agenda .chip.atr{background:var(--bad)}.agenda .chip.hoje{background:var(--rust)}
+  .agdia{display:flex}
+}
 </style>
 <script>
 {
@@ -778,8 +800,8 @@ function renderPainel(){
     const done=st.pct>=1;
     return `<div class="card dark c-green ocard">${decoOf(o)}
       <div class="chead"><h3>${esc(o.nome)} · ${mesN}</h3><span class="pill">${o.equipes.length} ${o.equipes.length===1?'equipe':'equipes'}</span></div>
-      <div class="otop"><div><div class="big num">${pct(st.pct)} <small>da meta do mês</small></div><div class="dsub">${fmt(st.prod)} m produzidos · previsto até ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}: ${pct(st.prev)}</div><span class="ostat ${gap>=0?'up':'down'}">${face[1]} · ${sit}</span></div><div class="face" role="img" aria-label="${face[1]}">${face[0]}</div></div>
       <div class="fig"><svg data-o="${esc(o.id)}" role="img" aria-label="Produção acumulada contra a meta do mês"></svg></div>
+      <div class="otop"><div><div class="big num">${pct(st.pct)} <small>da meta do mês</small></div><div class="dsub">${fmt(st.prod)} m produzidos · previsto até ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}: ${pct(st.prev)}</div><span class="ostat ${gap>=0?'up':'down'}">${gap>=0?'▲':'▼'} ${face[1]}</span></div><div class="face" role="img" aria-label="${face[1]}">${face[0]}</div></div>
       <div class="strip">${strip}</div>
       <div class="sleg"><span><i style="background:var(--good)"></i>bateu a meta</span><span><i style="background:var(--bad)"></i>abaixo da meta</span><span><i style="background:rgba(255,255,255,.08)"></i>sem lançamento</span><span><i style="border:1px dashed rgba(255,255,255,.35)"></i>dias que faltam</span></div>
       <div class="ogrid">
@@ -997,6 +1019,11 @@ function ocorr(m){const out=[],nd=monthDays(m).length,hoje=ymd(today);
     out.push({c,venc,dia,lbl,pg,st,val:pg?pg.val:(c.val||0)})});
   return out.sort((a,b)=>a.dia-b.dia||a.c.desc.localeCompare(b.c.desc))}
 const stTxt={pago:'✓ pago',atr:'⚠ atrasado',hoje:'vence hoje',prev:'previsto'};
+let agOc=[],agSel='';
+function agDay(){const el=$('agDia');if(!el)return;if(!agSel){el.innerHTML='<p class="note" style="margin:0">Toque em um dia do calendário para ver as contas.</p>';return}
+  const its=agOc.filter(o=>o.venc===agSel),d=parse(agSel);
+  el.innerHTML=`<b>${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</b>`+(its.length?its.map(o=>`<div class="agi ${o.st}"><span>${esc(o.c.desc)}${o.lbl?' <span class="note">'+o.lbl+'</span>':''}</span><b class="num">${o.val?brl(o.val):'a definir'}</b><span class="st ${o.st}">${stTxt[o.st]}</span></div>`).join(''):'<p class="note" style="margin:4px 0 0">Nenhuma conta vence neste dia.</p>')}
+document.addEventListener('click',e=>{const c=e.target.closest('#agenda .cell[data-k]');if(!c)return;agSel=c.dataset.k;document.querySelectorAll('#agenda .cell.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');agDay()});
 function renderPg(){fillCSel(cEdit?S.contas.find(x=>x.id===cEdit):null);
   $('pWarn').innerHTML=oldScript?'<div class="warn">A planilha ainda está com o código antigo, então as contas não estão sendo salvas nela. Atualize o código do Apps Script (veja as instruções na conversa) e recarregue a página.</div>':'';
   $('pMes').textContent=mesNome(pM);
@@ -1008,8 +1035,9 @@ function renderPg(){fillCSel(cEdit?S.contas.find(x=>x.id===cEdit):null);
   const days=monthDays(pM),first=days[0].getDay(),cells=[];
   for(let i=first;i>0;i--){const d=new Date(days[0]);d.setDate(d.getDate()-i);cells.push({d,out:1})}
   days.forEach(d=>cells.push({d}));while(cells.length%7){const d=new Date(cells[cells.length-1].d);d.setDate(d.getDate()+1);cells.push({d,out:1})}
-  $('agenda').innerHTML=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'].map(w=>`<div class="wd">${w}</div>`).join('')+cells.map(x=>{const k=ymd(x.d),its=x.out?[]:oc.filter(o=>o.venc===k);
-    return `<div class="cell${x.out?' out':''}${k===ymd(today)?' today':''}"><div class="dn">${pad(x.d.getDate())}</div>${its.map(o=>`<div class="chip ${o.st}" style="border-left:3px solid ${(gruposG().find(g=>g.id===(o.c.obra||''))||{}).cor}" title="${esc(o.c.desc)}${o.lbl?' '+o.lbl:''} · ${o.val?brl(o.val):'valor a definir'} · ${stTxt[o.st]}">${o.st==='pago'?'✓ ':o.st==='atr'?'⚠ ':''}${esc(o.c.desc)}${o.lbl?' '+o.lbl:''}</div>`).join('')}</div>`}).join('');
+  $('agenda').innerHTML=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'].map(w=>`<div class="wd" data-s="${w[0]}">${w}</div>`).join('')+cells.map(x=>{const k=ymd(x.d),its=x.out?[]:oc.filter(o=>o.venc===k);
+    return `<div class="cell${x.out?' out':''}${k===ymd(today)?' today':''}${k===agSel?' sel':''}"${x.out?'':` data-k="${k}"`}><div class="dn">${pad(x.d.getDate())}</div>${its.map(o=>`<div class="chip ${o.st}" style="border-left:3px solid ${(gruposG().find(g=>g.id===(o.c.obra||''))||{}).cor}" title="${esc(o.c.desc)}${o.lbl?' '+o.lbl:''} · ${o.val?brl(o.val):'valor a definir'} · ${stTxt[o.st]}">${o.st==='pago'?'✓ ':o.st==='atr'?'⚠ ':''}${esc(o.c.desc)}${o.lbl?' '+o.lbl:''}</div>`).join('')}</div>`}).join('');
+  agOc=oc;if(!agSel||agSel.slice(0,7)!==pM)agSel=ymd(today).slice(0,7)===pM?ymd(today):'';agDay();
   $('pTab').innerHTML=oc.length?oc.map(o=>{const g=gruposG().find(x=>x.id===(o.c.obra||''))||{cor:'#e8e8e8',nome:''};return `<div class="prow ${o.st}" style="--oc:${g.cor}"><div class="pd num">${pad(o.dia)}<small>${pM.slice(5,7)}</small></div><div class="pm"><b>${esc(o.c.desc)}${o.lbl?' <span class="note">'+o.lbl+'</span>':''}</b><small>${obraTag(o.c.obra)} ${esc(o.c.cat)}${o.c.forn?' · '+esc(o.c.forn):''}</small></div><div class="pv"><b class="num">${o.val?brl(o.val):'a definir'}</b><span class="st ${o.st}">${stTxt[o.st]}${o.pg&&o.pg.em?' '+parse(o.pg.em).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):''}</span></div><button type="button" class="pchk${o.pg?' on':''}" data-pay="${esc(o.c.id)}" aria-label="${o.pg?'Desfazer pagamento de':'Marcar como pago:'} ${esc(o.c.desc)}" title="${o.pg?'Desfazer pagamento':'Marcar como pago'}">${o.pg?'✓':''}</button></div>`}).join('')+`<div class="ptot"><span>${oc.length} ${oc.length===1?'conta':'contas'}</span><b class="num">Total ${brl(prev)}</b></div>`:'<p class="empty">Nenhuma conta para este mês.</p>';
   $('cCount').textContent=S.contas.length+(S.contas.length===1?' conta':' contas');
   $('cImp').innerHTML=S.contas.length?'':`<div class="sample" style="margin-bottom:10px"><span>Quer começar com as 9 contas fixas da ERP (salário, contabilidade, INSS e FGTS, vale, Stradas, SECONCI, cartão e VR/VA), com os valores da sua tabela?</span><button type="button" id="cSeed">Cadastrar essas contas</button></div>`;
