@@ -178,7 +178,7 @@ label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4p
 <div class="card">
   <div class="chead"><h3 id="ppT">Pagamentos do mês</h3><a href="#pagamentos" class="pill" style="text-decoration:none">abrir agenda</a></div>
   <div class="ppan">
-    <div class="tiles"><div class="dk"><small>A pagar no mês</small><b class="num" id="ppAberto"></b></div><div><small>Já pago</small><b class="num" id="ppPago"></b></div><div><small>Previsto no mês</small><b class="num" id="ppPrev"></b></div></div>
+    <div class="tiles"><div class="dk"><small>A pagar no mês</small><b class="num" id="ppAberto"></b></div><div><small>Já pago</small><b class="num" id="ppPago"></b></div><div><small>Previsto no mês</small><b class="num" id="ppPrev"></b></div><div id="ppAnt" class="ppant" hidden><small>Atrasado de meses anteriores</small><b class="num" id="ppAntV"></b></div></div>
     <div><div class="note" style="margin-bottom:8px">Gasto do mês por obra</div><div id="ppViz"></div></div>
     <div><div class="note" style="margin-bottom:8px">Próximos vencimentos</div><ul class="nextp" id="ppNext"></ul></div>
   </div>
@@ -396,6 +396,7 @@ table.g{border-collapse:collapse;font-size:14px}
     <div class="pleg"><span><i style="background:var(--good)"></i>✓ pago</span><span><i style="background:var(--bad)"></i>⚠ atrasado</span><span><i style="background:var(--rust)"></i>vence hoje</span><span><i style="background:#9a9a9a"></i>previsto</span></div>
     <div class="chead" style="margin-top:22px"><h3 id="pResT">Resumo do mês</h3></div>
     <div class="sums" id="pSums"></div>
+    <div id="pAnt" style="margin-top:10px"></div>
     <div class="card" style="margin:6px 0 16px;background:var(--bg)"><div class="chead"><h3 id="pVizT">Visão geral de gastos</h3><span class="pill">todas as obras</span></div><div id="pViz"></div></div>
     <div class="card" style="margin:6px 0 16px;background:var(--bg)"><div class="chead"><h3>Gasto total por obra</h3><span class="pill">tudo o que já foi pago</span></div><div id="pTot"></div></div>
     <div class="chead" style="margin-top:22px"><h3>Contas do mês</h3><span class="note">toque no quadrado para marcar como pago</span></div>
@@ -725,6 +726,10 @@ input::-webkit-calendar-picker-indicator{filter:invert(1)}
 .aeseg span{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:99px;background:#1c1c1c;border:1px solid #2e2e2e;font-weight:600;cursor:pointer}
 .aeseg input:checked+span{background:var(--rust);border-color:var(--rust);color:#fff}
 .aeseg input:focus-visible+span{outline:2px solid #fff}
+
+.ppan .tiles .ppant{background:rgba(255,59,59,.14);color:#ff8585}
+.ppan .tiles .ppant b{color:#ff8585}
+@media(max-width:760px){.ppan .tiles .ppant{grid-column:1/-1}}
 </style>
 <script>
 {
@@ -1080,6 +1085,8 @@ const pagoFrom=x=>({id:String(x.id),conta:String(x.conta_id),mes:mkS(x.mes),em:x
 const pagoTo=p=>{const c=S.contas.find(x=>x.id===p.conta);return{id:p.id,conta_id:p.conta,conta:c?c.desc:'',mes:p.mes,pago_em:p.em,valor_pago:String(p.val)}};
 const mdiff=(a,b)=>{const[ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return(by-ay)*12+(bm-am)};
 const addM=(m,k)=>{const[y,mm]=m.split('-').map(Number),d=new Date(y,mm-1+k,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+function atrasAnt(m,ob){const ini=S.contas.map(c=>c.rec==='unica'?(c.data?mk(c.data):''):c.ini).filter(Boolean).sort()[0];const out=[];if(!ini)return out;
+  for(let k=ini,n=0;k<m&&n<60;k=addM(k,1),n++)ocorr(k).forEach(o=>{if(!o.pg&&(ob==null||(o.c.obra||'')===ob))out.push({...o,mes:k})});return out}
 function ocorr(m){const out=[],nd=monthDays(m).length,hoje=ymd(today);
   S.contas.filter(c=>c.ativo!==false).forEach(c=>{let dia,lbl='';
     if(c.rec==='unica'){if(!c.data||mk(c.data)!==m)return;dia=Number(c.data.slice(8,10))}
@@ -1110,7 +1117,9 @@ function renderPg(){fillCSel(cEdit?S.contas.find(x=>x.id===cEdit):null);
   $('pSeg').innerHTML=[{id:null,nome:'Todas'},...gruposG()].map(g=>`<button type="button" data-po="${g.id===null?'*':esc(g.id)}" aria-pressed="${g.id===pObra}">${esc(g.id===''?'Geral':g.nome)}</button>`).join('');
   $('pVizT').textContent='Visão geral de gastos · '+mesNome(pM);$('pViz').innerHTML=gastoViz(pM,false);
   const oc=ocorr(pM).filter(o=>pObra===null||(o.c.obra||'')===pObra),prev=oc.reduce((a,o)=>a+o.val,0),pago=oc.filter(o=>o.pg).reduce((a,o)=>a+o.val,0),atr=oc.filter(o=>o.st==='atr').reduce((a,o)=>a+o.val,0);
-  $('pSums').innerHTML=`<div>Previsto${pObra===null?' no mês':' · '+esc((gruposG().find(g=>g.id===pObra)||{}).nome||'')}<b class="num">${brl(prev)}</b></div><div>Pago<b class="num">${brl(pago)}</b></div><div>A pagar<b class="num">${brl(prev-pago)}</b></div>`+(atr?`<div style="background:rgba(255,59,59,.15);color:#ff7a7a">Atrasado<b class="num">${brl(atr)}</b></div>`:'');
+  const ant=atrasAnt(pM,pObra),antV=ant.reduce((a,o)=>a+o.val,0);
+  $('pSums').innerHTML=`<div>Previsto${pObra===null?' no mês':' · '+esc((gruposG().find(g=>g.id===pObra)||{}).nome||'')}<b class="num">${brl(prev)}</b></div><div>Pago<b class="num">${brl(pago)}</b></div><div>A pagar<b class="num">${brl(prev-pago)}</b></div>`+(atr?`<div style="background:rgba(255,59,59,.15);color:#ff7a7a">Atrasado no mês<b class="num">${brl(atr)}</b></div>`:'')+(ant.length?`<div style="background:rgba(255,59,59,.15);color:#ff7a7a">Atrasado de meses anteriores<b class="num">${brl(antV)}</b></div>`:'');
+  $('pAnt').innerHTML=ant.length?`<details class="hm"><summary><span class="hmn" style="color:#ff7a7a">⚠ ${ant.length} ${ant.length===1?'conta ficou':'contas ficaram'} sem pagar em meses anteriores</span><span class="hmv num" style="color:#ff7a7a">${brl(antV)}</span><span class="hms">Toque para ver. Para dar baixa, volte ao mês da conta no calendário e marque como paga.</span></summary><div class="alist" style="margin:8px 10px 10px">${ant.map(o=>`<div class="arow" style="--oc:var(--bad);grid-template-columns:44px minmax(0,1fr) auto"><div class="ad num">${pad(o.dia)}<small>${parse(o.venc).toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}</small></div><div class="am"><b>${esc(o.c.desc)}${o.lbl?' <span class="note">'+o.lbl+'</span>':''}</b><small>${esc(o.c.obra?obName(o.c.obra):'Geral')} · ${esc(o.c.cat)}</small></div><b class="av num">${o.val?brl(o.val):'a definir'}</b></div>`).join('')}</div></details>`:'';
   const days=monthDays(pM),first=days[0].getDay(),cells=[];
   for(let i=first;i>0;i--){const d=new Date(days[0]);d.setDate(d.getDate()-i);cells.push({d,out:1})}
   days.forEach(d=>cells.push({d}));while(cells.length%7){const d=new Date(cells[cells.length-1].d);d.setDate(d.getDate()+1);cells.push({d,out:1})}
@@ -1135,7 +1144,7 @@ function renderPgPanel(){
   const cm=ymd(today).slice(0,7),oc=ocorr(cm),prev=oc.reduce((a,o)=>a+o.val,0),pago=oc.filter(o=>o.pg).reduce((a,o)=>a+o.val,0);
   $('ppT').textContent='Pagamentos de '+today.toLocaleDateString('pt-BR',{month:'long'});
   $('ppViz').innerHTML=gastoViz(cm,true);
-  $('ppAberto').textContent=brl(prev-pago);$('ppPago').textContent=brl(pago);$('ppPrev').textContent=brl(prev);
+  $('ppAberto').textContent=brl(prev-pago);{const an=atrasAnt(cm);$('ppAnt').hidden=!an.length;$('ppAntV').textContent=brl(an.reduce((a,o)=>a+o.val,0))}$('ppPago').textContent=brl(pago);$('ppPrev').textContent=brl(prev);
   const nx=[...ocorr(cm),...ocorr(addM(cm,1))].filter(o=>!o.pg).sort((a,b)=>a.venc.localeCompare(b.venc)).slice(0,5);
   $('ppNext').innerHTML=nx.map(o=>{const d=parse(o.venc),dd=Math.round((d-parse(ymd(today)))/864e5),q=o.st==='atr'?'<span class="st atr">⚠ atrasado</span>':dd===0?'<span class="st hoje">vence hoje</span>':`<span class="note">em ${dd} ${dd===1?'dia':'dias'}</span>`;
     return `<li><span class="d num">${pad(d.getDate())}<small>${d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}</small></span><span><b>${esc(o.c.desc)}</b>${o.lbl?' <span class="note">'+o.lbl+'</span>':''}<small>${esc(o.c.obra?obName(o.c.obra):'Geral')} · ${esc(o.c.cat)} · ${q}</small></span><b class="num">${o.val?brl(o.val):'a definir'}</b></li>`}).join('')||'<li class="empty">Nenhum pagamento pendente. Cadastre contas na aba Pagamentos.</li>';
