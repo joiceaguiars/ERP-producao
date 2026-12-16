@@ -479,6 +479,12 @@ textarea.bk{width:100%;min-height:90px;font-size:13px}
 <section class="view" id="v-equipes" hidden>
 <h2 style="font-size:32px;margin:0 0 4px">Configurações</h2>
 <p class="note" style="margin:0 0 16px">Obras, equipes, metas, categorias de gastos e calendário de trabalho.</p>
+<div class="card" id="xCard" style="margin:0 0 18px">
+  <div class="chead"><h3>Baixar planilha (Excel)</h3><span class="pill">produção, abastecimento e pagamentos</span></div>
+  <p class="note" style="margin:0 0 10px">Gera um arquivo .xlsx com as abas Resumo, Produção, Abastecimento, Contas e Pagamentos feitos.</p>
+  <div class="cfg" style="align-items:end"><label>Mês<input type="month" id="xMes"></label><label class="chk" style="align-self:center"><input type="checkbox" id="xTudo">Todos os meses</label><button class="btn pri" type="button" id="xBtn">⬇ Baixar planilha</button></div>
+  <p id="xMsg" role="status" class="note" style="margin:8px 0 0;font-weight:600"></p>
+</div>
 <div class="obras" id="obras"></div>
 <button class="btn" id="addObra" style="margin-top:12px">Adicionar obra</button>
 <div class="card" style="margin-top:18px">
@@ -1191,6 +1197,59 @@ function route(){const v=views[location.hash.slice(1)]?location.hash.slice(1):'p
 function render(){fillSelects();rdoBox();fillAb();renderPainel();renderPgPanel();renderGrid();renderRdo();renderAb();renderPg();renderTotObra();renderEq()}
 addEventListener('hashchange',route);
 if(cloud){S.rdo=S.rdo.filter(x=>x.c&&!x.ex);S.abast=S.abast.filter(a=>!a.ex);S.prod={};S.sample=false;syncMsg();pull();setInterval(pull,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
+/* ---------- Baixar planilha (Excel) ---------- */
+function loadXL(){return window.ExcelJS?Promise.resolve():new Promise((ok,err)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';s.onload=ok;s.onerror=()=>err(new Error('sem internet'));document.head.appendChild(s)})}
+async function exportXL(){
+  const btn=$('xBtn'),msg=$('xMsg'),tudo=$('xTudo').checked,m=$('xMes').value||ymd(today).slice(0,7);
+  btn.disabled=true;msg.style.color='';msg.textContent='Gerando a planilha…';
+  try{await loadXL()}catch(e){msg.style.color='var(--bad)';msg.textContent='Não consegui carregar o gerador de planilha. Confira a internet e tente de novo.';btn.disabled=false;return}
+  const inM=d=>tudo||(d&&d.slice(0,7)===m),D=s=>{if(!s)return null;const[y,mo,da]=s.split('-').map(Number);return new Date(Date.UTC(y,mo-1,da))};
+  const RS='"R$" #,##0.00',DT='dd/mm/yyyy',titulo=tudo?'Todos os meses':mesNome(m);
+  const wb=new ExcelJS.Workbook();wb.creator='Central de Obras ERP';wb.created=new Date();
+  const OR='FFFF4B00';
+  const sheet=(nome,cols,rows,tot)=>{const ws=wb.addWorksheet(nome,{views:[{state:'frozen',ySplit:1}]});
+    ws.columns=cols.map(c=>({header:c[0],key:c[1],width:c[2]||14,style:c[3]?{numFmt:c[3]}:{}}));
+    const h=ws.getRow(1);h.font={bold:true,color:{argb:'FFFFFFFF'}};h.fill={type:'pattern',pattern:'solid',fgColor:{argb:OR}};h.alignment={vertical:'middle'};h.height=22;
+    rows.forEach(r=>ws.addRow(r));
+    if(rows.length)ws.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length}};
+    if(tot&&rows.length){const r=ws.addRow(tot);r.font={bold:true};r.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFE3D6'}}}
+    if(!rows.length)ws.addRow({[cols[0][1]]:'Nenhum lançamento '+(tudo?'':'neste mês')});
+    return ws};
+  // produção
+  const rd=S.rdo.filter(x=>x.c&&inM(x.data)).sort((a,b)=>a.data.localeCompare(b.data)||eqName(a.eq).localeCompare(eqName(b.eq)));
+  const pr=rd.map(x=>{const o=obraOf(x.eq);return{data:D(x.data),obra:o?o.nome:'',eq:eqName(x.eq),tipo:x.tipo?tipoName(x.eq,x.tipo):'',det:x.rede?(x.rede==='agua'?'Água':'Esgoto'):x.rocha?'Com rocha':'',m:Number(x.m||0),txt:x.txt||''}});
+  // abastecimento
+  const ab=S.abast.filter(a=>inM(a.data)).sort((a,b)=>a.data.localeCompare(b.data));
+  const abr=ab.map(a=>({data:D(a.data),obra:obName(a.obra),eq:a.eq?eqName(a.eq):'',vei:a.vei,comb:a.comb,lit:Number(a.lit||0),pl:a.lit?Number(a.val||0)/Number(a.lit):null,val:Number(a.val||0),km:a.km==null||a.km===''?null:Number(a.km),posto:a.posto||'',obs:a.obs||''}));
+  // contas (ocorrências)
+  let meses=[m];if(tudo){const ini=S.contas.map(c=>c.rec==='unica'?(c.data?mk(c.data):''):c.ini).filter(Boolean).sort()[0],fim=ymd(today).slice(0,7);meses=[];if(ini)for(let k=ini,n=0;k<=fim&&n<120;k=addM(k,1),n++)meses.push(k)}
+  const stN={pago:'Pago',atr:'Atrasado',hoje:'Vence hoje',prev:'A pagar'};
+  const oc=meses.flatMap(k=>ocorr(k)).sort((a,b)=>a.venc.localeCompare(b.venc));
+  const cr=oc.map(o=>({venc:D(o.venc),desc:o.c.desc,parc:o.lbl||(o.c.rec==='fixa'?'Fixa':o.c.rec==='unica'?'Avulsa':''),obra:o.c.obra?obName(o.c.obra):'Geral',cat:o.c.cat||'',forn:o.c.forn||'',val:o.val||null,st:stN[o.st]||'',pg:o.pg&&o.pg.em?D(o.pg.em):null}));
+  // pagamentos feitos
+  const pg=S.pagos.filter(p=>tudo||p.mes===m).map(p=>{const c=S.contas.find(x=>x.id===p.conta);return{em:D(p.em),mes:p.mes?mesNome(p.mes):'',desc:c?c.desc:'Conta excluída',obra:c?(c.obra?obName(c.obra):'Geral'):'',cat:c?c.cat:'',val:Number(p.val||(c&&c.val)||0)}}).sort((a,b)=>(a.em||0)-(b.em||0));
+  // resumo
+  const ws=wb.addWorksheet('Resumo');ws.columns=[{width:34},{width:18},{width:16},{width:16},{width:16}];
+  const t=ws.addRow(['Central de Obras ERP · '+titulo]);t.font={bold:true,size:16,color:{argb:OR}};
+  ws.addRow(['Gerada em '+new Date().toLocaleString('pt-BR')]).font={italic:true,color:{argb:'FF777777'}};ws.addRow([]);
+  const bloco=(tt,cab,rows,fmts)=>{const a=ws.addRow([tt]);a.font={bold:true,size:13};const h=ws.addRow(cab);h.font={bold:true,color:{argb:'FFFFFFFF'}};h.eachCell(c=>c.fill={type:'pattern',pattern:'solid',fgColor:{argb:OR}});
+    if(!rows.length)ws.addRow(['Nenhum lançamento']);rows.forEach(r=>{const x=ws.addRow(r);(fmts||[]).forEach((f,i)=>{if(f)x.getCell(i+1).numFmt=f})});ws.addRow([])};
+  const eqT={};pr.forEach(x=>{const k=x.eq+'|'+x.obra;eqT[k]=eqT[k]||{eq:x.eq,obra:x.obra,m:0,d:new Set()};eqT[k].m+=x.m;eqT[k].d.add(+x.data)});
+  bloco('Produção por equipe',['Equipe','Obra','Metros','Dias lançados'],Object.values(eqT).sort((a,b)=>b.m-a.m).map(x=>[x.eq,x.obra,x.m,x.d.size]),[null,null,'#,##0.0 "m"']);
+  const abT={};abr.forEach(a=>{abT[a.obra]=abT[a.obra]||{l:0,v:0,n:0};abT[a.obra].l+=a.lit;abT[a.obra].v+=a.val;abT[a.obra].n++});
+  bloco('Abastecimento por obra',['Obra','Abastecimentos','Litros','Valor'],Object.entries(abT).map(([o,x])=>[o,x.n,x.l,x.v]),[null,null,'#,##0.0 "L"',RS]);
+  const pt={};cr.forEach(c=>{pt[c.obra]=pt[c.obra]||{p:0,pg:0};pt[c.obra].p+=c.val||0;if(c.st==='Pago')pt[c.obra].pg+=c.val||0});
+  bloco('Contas por obra',['Obra','Previsto','Pago','A pagar'],Object.entries(pt).sort((a,b)=>b[1].p-a[1].p).map(([o,x])=>[o,x.p,x.pg,x.p-x.pg]),[null,RS,RS,RS]);
+  sheet('Produção',[['Data','data',12,DT],['Obra','obra',18],['Equipe','eq',18],['Tipo de rede','tipo',16],['Rocha / rede','det',14],['Metros','m',10,'#,##0.0'],['Descrição','txt',60]],pr,{obra:'Total',m:pr.reduce((a,x)=>a+x.m,0)});
+  sheet('Abastecimento',[['Data','data',12,DT],['Obra','obra',18],['Equipe','eq',16],['Veículo','vei',20],['Combustível','comb',14],['Litros','lit',10,'#,##0.0'],['R$/L','pl',10,RS],['Valor','val',14,RS],['Km / horímetro','km',14,'#,##0'],['Posto','posto',18],['Observação','obs',30]],abr,{obra:'Total',lit:abr.reduce((a,x)=>a+x.lit,0),val:abr.reduce((a,x)=>a+x.val,0)});
+  sheet(tudo?'Contas':'Contas do mês',[['Vencimento','venc',12,DT],['Conta','desc',28],['Parcela','parc',10],['Obra','obra',18],['Categoria','cat',18],['Fornecedor','forn',20],['Valor','val',14,RS],['Situação','st',12],['Pago em','pg',12,DT]],cr,{desc:'Total',val:cr.reduce((a,x)=>a+(x.val||0),0)});
+  sheet('Pagamentos feitos',[['Pago em','em',12,DT],['Mês de referência','mes',20],['Conta','desc',28],['Obra','obra',18],['Categoria','cat',18],['Valor pago','val',14,RS]],pg,{desc:'Total',val:pg.reduce((a,x)=>a+x.val,0)});
+  ['Produção','Abastecimento','Contas','Contas do mês','Pagamentos feitos'].forEach(n=>{const w=wb.getWorksheet(n);if(w)w.getColumn(1).alignment={horizontal:'left'}});
+  const buf=await wb.xlsx.writeBuffer(),url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const a=document.createElement('a');a.href=url;a.download='Central de Obras ERP - '+(tudo?'todos os meses':mesNome(m).toLowerCase())+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  msg.style.color='var(--good)';msg.textContent='Planilha baixada ('+(tudo?'todos os meses':mesNome(m))+').';btn.disabled=false}
+$('xBtn').onclick=exportXL;$('xTudo').onchange=()=>{$('xMes').disabled=$('xTudo').checked};
+$('xMes').value=ymd(today).slice(0,7);
 render();route();
 }
 </script>
