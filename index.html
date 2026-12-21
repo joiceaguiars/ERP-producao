@@ -661,7 +661,7 @@ input::-webkit-calendar-picker-indicator{filter:invert(1)}
 .agenda .cell[data-k]{cursor:pointer}
 .agenda .cell.sel{box-shadow:inset 0 0 0 2px var(--rust)}
 .agdia{display:none;margin-top:10px;background:#141414;border:1px solid #262626;border-radius:18px;padding:12px 14px;flex-direction:column;gap:8px}
-.agdia>b::first-letter{text-transform:uppercase}
+.agdia>b::first-letter,.agdia>div>b:first-child::first-letter{text-transform:uppercase}
 .agi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;font-size:14px;border-top:1px solid #232323;padding-top:8px}
 .agi .st{grid-column:1;justify-self:start;font-size:11px}
 @media(max-width:640px){
@@ -737,6 +737,17 @@ input::-webkit-calendar-picker-indicator{filter:invert(1)}
 .ppan .tiles .ppant{background:rgba(255,59,59,.14);color:#ff8585}
 .ppan .tiles .ppant b{color:#ff8585}
 @media(max-width:760px){.ppan .tiles .ppant{grid-column:1/-1}}
+
+/* total do dia no calendário */
+.agenda .dn{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.agenda .dt{font-size:11.5px;font-weight:700;color:#ff8a4c;font-variant-numeric:tabular-nums}
+.agenda .dt.ok{color:#6fe39a;font-weight:600}
+.agenda .today .dt{color:#fff}
+.agenda .dts{display:none}
+@media(max-width:640px){
+  .agenda .dn{flex-direction:column;gap:0;line-height:1.15}
+  .agenda .dtf{display:none}.agenda .dts{display:inline;font-size:8.5px;letter-spacing:-.02em;white-space:nowrap}
+}
 </style>
 <script>
 {
@@ -1106,7 +1117,7 @@ const stTxt={pago:'✓ pago',atr:'⚠ atrasado',hoje:'vence hoje',prev:'previsto
 let agOc=[],agSel='';
 function agDay(){const el=$('agDia');if(!el)return;if(!agSel){el.innerHTML='<p class="note" style="margin:0">Toque em um dia do calendário para ver as contas.</p>';return}
   const its=agOc.filter(o=>o.venc===agSel),d=parse(agSel);
-  el.innerHTML=`<b>${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</b>`+(its.length?its.map(o=>`<div class="agi ${o.st}"><span>${esc(o.c.desc)}${o.lbl?' <span class="note">'+o.lbl+'</span>':''}</span><b class="num">${o.val?brl(o.val):'a definir'}</b><span class="st ${o.st}">${stTxt[o.st]}</span></div>`).join(''):'<p class="note" style="margin:4px 0 0">Nenhuma conta vence neste dia.</p>')}
+  const ab=its.filter(o=>o.st!=='pago').reduce((a,o)=>a+(o.val||0),0),tt=its.reduce((a,o)=>a+(o.val||0),0);el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b>${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</b>${tt?`<b class="num" style="color:${ab?'#ff8a4c':'var(--good)'}">${ab?'A pagar '+brl(ab):'✓ pago '+brl(tt)}</b>`:''}</div>`+(its.length?its.map(o=>`<div class="agi ${o.st}"><span>${esc(o.c.desc)}${o.lbl?' <span class="note">'+o.lbl+'</span>':''}</span><b class="num">${o.val?brl(o.val):'a definir'}</b><span class="st ${o.st}">${stTxt[o.st]}</span></div>`).join(''):'<p class="note" style="margin:4px 0 0">Nenhuma conta vence neste dia.</p>')}
 document.addEventListener('click',e=>{const c=e.target.closest('#agenda .cell[data-k]');if(!c)return;agSel=c.dataset.k;document.querySelectorAll('#agenda .cell.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');agDay()});
 function renderTotObra(){
   const gs=gruposG(),rows={};gs.forEach(g=>rows[g.id]={g,t:0,n:0,cats:{},ini:''});
@@ -1117,6 +1128,8 @@ function renderTotObra(){
   $('pTot').innerHTML=l.length?`<div class="hist">${l.map(r=>`<details class="hm tob" data-to="${esc(r.g.id)}"${totOpen.has(r.g.id)?' open':''} style="--oc:${r.g.cor}"><summary><span class="hmn"><i class="tdot"></i>${esc(r.g.nome)}</span><span class="hmv num">${brl(r.t)}</span><span class="hms">${r.n} ${r.n===1?'pagamento':'pagamentos'}${r.ini?' · desde '+mesNome(r.ini).toLowerCase():''}</span><span class="hmo">${Math.round(r.t/tot*100)}% do total</span></summary><ul class="gleg" style="padding:10px 14px 12px">${Object.entries(r.cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<li style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(c)}</span><b class="num r">${brl(v)}</b></li>`).join('')}</ul></details>`).join('')}</div><div class="atot" style="border-radius:14px;margin-top:10px"><span>Total pago em todas as obras</span><b class="num">${brl(tot)}</b></div>`
     :'<p class="empty">Nenhum pagamento marcado como pago ainda. Ao marcar uma conta como paga, o valor entra aqui.</p>'}
 let totOpen=new Set();
+function dayTot(its){const t=its.reduce((a,o)=>a+(o.val||0),0);if(!t)return '';const ab=its.filter(o=>o.st!=='pago').reduce((a,o)=>a+(o.val||0),0),v=ab||t,c=v>=1000?(Math.round(v/100)/10).toLocaleString('pt-BR')+' mil':Math.round(v).toLocaleString('pt-BR');
+  return `<span class="dt ${ab?'':'ok'}" title="${ab?'A pagar no dia: '+brl(ab)+(ab<t?' (total do dia '+brl(t)+')':''):'Tudo pago: '+brl(t)}"><span class="dtf">${ab?'':'✓ '}${brl(v)}</span><span class="dts">${ab?'':'✓'}${c}</span></span>`}
 function renderPg(){fillCSel(cEdit?S.contas.find(x=>x.id===cEdit):null);
   $('pWarn').innerHTML=oldScript?'<div class="warn">A planilha ainda está com o código antigo, então as contas não estão sendo salvas nela. Atualize o código do Apps Script (veja as instruções na conversa) e recarregue a página.</div>':'';
   $('pMes').textContent=mesNome(pM);
@@ -1131,7 +1144,7 @@ function renderPg(){fillCSel(cEdit?S.contas.find(x=>x.id===cEdit):null);
   for(let i=first;i>0;i--){const d=new Date(days[0]);d.setDate(d.getDate()-i);cells.push({d,out:1})}
   days.forEach(d=>cells.push({d}));while(cells.length%7){const d=new Date(cells[cells.length-1].d);d.setDate(d.getDate()+1);cells.push({d,out:1})}
   $('agenda').innerHTML=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'].map(w=>`<div class="wd" data-s="${w[0]}">${w}</div>`).join('')+cells.map(x=>{const k=ymd(x.d),its=x.out?[]:oc.filter(o=>o.venc===k);
-    return `<div class="cell${x.out?' out':''}${k===ymd(today)?' today':''}${k===agSel?' sel':''}"${x.out?'':` data-k="${k}"`}><div class="dn">${pad(x.d.getDate())}</div>${its.map(o=>`<div class="chip ${o.st}" style="border-left:3px solid ${(gruposG().find(g=>g.id===(o.c.obra||''))||{}).cor}" title="${esc(o.c.desc)}${o.lbl?' '+o.lbl:''} · ${o.val?brl(o.val):'valor a definir'} · ${stTxt[o.st]}">${o.st==='pago'?'✓ ':o.st==='atr'?'⚠ ':''}${esc(o.c.desc)}${o.lbl?' '+o.lbl:''}</div>`).join('')}</div>`}).join('');
+    return `<div class="cell${x.out?' out':''}${k===ymd(today)?' today':''}${k===agSel?' sel':''}"${x.out?'':` data-k="${k}"`}><div class="dn">${pad(x.d.getDate())}${dayTot(its)}</div>${its.map(o=>`<div class="chip ${o.st}" style="border-left:3px solid ${(gruposG().find(g=>g.id===(o.c.obra||''))||{}).cor}" title="${esc(o.c.desc)}${o.lbl?' '+o.lbl:''} · ${o.val?brl(o.val):'valor a definir'} · ${stTxt[o.st]}">${o.st==='pago'?'✓ ':o.st==='atr'?'⚠ ':''}${esc(o.c.desc)}${o.lbl?' '+o.lbl:''}</div>`).join('')}</div>`}).join('');
   agOc=oc;if(!agSel||agSel.slice(0,7)!==pM)agSel=ymd(today).slice(0,7)===pM?ymd(today):'';agDay();
   $('pTab').innerHTML=oc.length?oc.map(o=>{const g=gruposG().find(x=>x.id===(o.c.obra||''))||{cor:'#e8e8e8',nome:''};return `<div class="prow ${o.st}" style="--oc:${g.cor}"><div class="pd num">${pad(o.dia)}<small>${pM.slice(5,7)}</small></div><div class="pm"><b>${esc(o.c.desc)}${o.lbl?' <span class="note">'+o.lbl+'</span>':''}</b><small>${obraTag(o.c.obra)} ${esc(o.c.cat)}${o.c.forn?' · '+esc(o.c.forn):''}</small></div><div class="pv"><b class="num">${o.val?brl(o.val):'a definir'}</b><span class="st ${o.st}">${stTxt[o.st]}${o.pg&&o.pg.em?' '+parse(o.pg.em).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):''}</span></div><button type="button" class="pchk${o.pg?' on':''}" data-pay="${esc(o.c.id)}" aria-label="${o.pg?'Desfazer pagamento de':'Marcar como pago:'} ${esc(o.c.desc)}" title="${o.pg?'Desfazer pagamento':'Marcar como pago'}">${o.pg?'✓':''}</button></div>`}).join('')+`<div class="ptot"><span>${oc.length} ${oc.length===1?'conta':'contas'}</span><b class="num">Total ${brl(prev)}</b></div>`:'<p class="empty">Nenhuma conta para este mês.</p>';
   $('cCount').textContent=S.contas.length+(S.contas.length===1?' conta':' contas');
