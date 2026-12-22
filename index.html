@@ -752,6 +752,15 @@ input::-webkit-calendar-picker-indicator{filter:invert(1)}
   .agenda .dn{flex-direction:column;gap:0;line-height:1.15}
   .agenda .dtf{display:none}.agenda .dts{display:inline;font-size:8.5px;letter-spacing:-.02em;white-space:nowrap}
 }
+
+/* funcionários: barra empilhada por categoria */
+.list .fbar{display:flex;gap:2px;height:100%;overflow:hidden;border-radius:99px}
+.list .fbar i{display:block;height:100%;border-radius:0;flex:none}
+.list .fbar i:first-child{border-radius:99px 0 0 99px}.list .fbar i:last-child{border-radius:0 99px 99px 0}.list .fbar i:only-child{border-radius:99px}
+.fleg{grid-column:1/-1;list-style:none;margin:6px 0 2px;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:#d6d6d6}
+.fleg li{display:flex!important;align-items:center;gap:6px;border:0!important;padding:0!important;margin:0!important}
+.fleg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.fleg b{color:var(--ink)}
 </style>
 <script>
 {
@@ -1094,8 +1103,13 @@ function gastoViz(m,compact){
   const leg=gs.map(g=>`<li><i style="background:${g.cor}"></i><span><b>${esc(g.nome)}</b><small>${g.n} ${g.n===1?'conta':'contas'} · pago ${brl(g.pago)}</small></span><span class="num r"><b>${brl(g.v)}</b><small>${tot?Math.round(g.v/tot*100):0}%</small></span></li>`).join('');
   const top=[...oc].sort((a,b)=>b.val-a.val).slice(0,compact?4:6),mx=top.length?top[0].val||1:1;
   const topH=top.map(o=>`<li><span>${esc(o.c.desc)}${o.lbl?' <span class="note">'+o.lbl+'</span>':''} ${obraTag(o.c.obra)}</span><b class="num">${o.val?brl(o.val):'a definir'}</b><div class="bar"><i style="width:${o.val/mx*100}%;background:${(gruposG().find(g=>g.id===(o.c.obra||''))||{}).cor||'#1c1c1c'}"></i></div></li>`).join('');
-  let catH='';if(!compact){const cats={};oc.forEach(o=>{cats[o.c.cat||'Outros']=(cats[o.c.cat||'Outros']||0)+o.val});const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]),cm=cl.length?cl[0][1]||1:1;
-    catH=`<details class="hm catd"${catOpen?' open':''}><summary class="catsum"><span class="hmn">Gastos por categoria</span><span class="hms" style="text-align:right">clique para ver tudo</span></summary><ul class="list" style="padding:12px 14px">${cl.map(([c,v])=>`<li><span>${esc(c)}</span><b class="num">${brl(v)}</b><div class="bar"><i style="width:${v/cm*100}%;background:var(--ink)"></i></div></li>`).join('')||'<li class="empty">Sem contas.</li>'}</ul></details>`}
+  let catH='';if(!compact){const cats={},fs={};let fT=0;const isF=o=>o.c.obra==='func'||S.catsF.includes(o.c.cat);
+    oc.forEach(o=>{const c=o.c.cat||'Outros';if(isF(o)){fs[c]=(fs[c]||0)+o.val;fT+=o.val}else cats[c]=(cats[c]||0)+o.val});
+    const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]),fl=Object.entries(fs).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),cm=Math.max(fT,cl.length?cl[0][1]:0)||1;
+    const FC=['#7cc4ff','#2563c9','#5fd0c8','#a78bfa','#e3f2ff','#1f8f8a','#93a4c8'];
+    const fH=fT?`<li class="fcat"><span><b>Funcionários</b></span><b class="num">${brl(fT)}</b><div class="bar"><div class="fbar" style="width:${fT/cm*100}%">${fl.map(([c,v],i)=>`<i style="width:${v/fT*100}%;background:${FC[i%FC.length]}" title="${esc(c)}: ${brl(v)}"></i>`).join('')}</div></div><ul class="fleg">${fl.map(([c,v],i)=>`<li><i style="background:${FC[i%FC.length]}"></i>${esc(c)} <b class="num">${brl(v)}</b> <span class="note">${Math.round(v/fT*100)}%</span></li>`).join('')}</ul></li>`:'';
+    const rows=[...(fT?[[null,fT]]:[]),...cl].sort((a,b)=>b[1]-a[1]);
+    catH=`<details class="hm catd"${catOpen?' open':''}><summary class="catsum"><span class="hmn">Gastos por categoria</span><span class="hms" style="text-align:right">clique para ver tudo</span></summary><ul class="list" style="padding:12px 14px">${rows.map(([c,v])=>c===null?fH:`<li><span>${esc(c)}</span><b class="num">${brl(v)}</b><div class="bar"><i style="width:${v/cm*100}%;background:var(--ink)"></i></div></li>`).join('')||'<li class="empty">Sem contas.</li>'}</ul></details>`}
   if(compact)return `<div class="gdon stk">${donut}<ul class="gleg">${leg}</ul></div>`;
   return `<div class="gviz"><div class="gdon">${donut}<ul class="gleg">${leg}</ul></div><div><div class="note" style="margin-bottom:8px">Principais gastos do mês</div><ul class="list">${topH||'<li class="empty">Nenhuma conta neste mês.</li>'}</ul></div>${catH}</div>`;
 }
