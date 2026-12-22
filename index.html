@@ -761,6 +761,18 @@ input::-webkit-calendar-picker-indicator{filter:invert(1)}
 .fleg li{display:flex!important;align-items:center;gap:6px;border:0!important;padding:0!important;margin:0!important}
 .fleg i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .fleg b{color:var(--ink)}
+
+/* funcionários: colunas por mês */
+.mcols{padding:12px 14px 4px}
+.mcg{display:flex;gap:6px;align-items:flex-end;overflow-x:auto;padding-bottom:4px}
+.mc{flex:1 0 46px;max-width:90px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px}
+.mc b{font-size:11.5px}
+.mc small{color:var(--mute);font-size:11px;text-transform:capitalize}
+.mbar{width:100%;max-width:38px;height:110px;background:#1f1f1f;border-radius:10px;display:flex;align-items:flex-end;overflow:hidden}
+.mbar i{display:block;width:100%;background:linear-gradient(180deg,#9ad3ff,#2563c9);border-radius:10px 10px 4px 4px}
+.mc:last-child .mbar i{background:linear-gradient(180deg,#ffb27a,var(--rust))}
+.mv{font-size:10.5px;font-weight:700;color:var(--mute);min-height:14px;white-space:nowrap}
+.mv.up{color:var(--bad)}.mv.down{color:var(--good)}
 </style>
 <script>
 {
@@ -1140,14 +1152,21 @@ function agDay(){const el=$('agDia');if(!el)return;if(!agSel){el.innerHTML='<p c
   const its=agOc.filter(o=>o.venc===agSel),d=parse(agSel);
   const ab=its.filter(o=>o.st!=='pago').reduce((a,o)=>a+(o.val||0),0),tt=its.reduce((a,o)=>a+(o.val||0),0);el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b>${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</b>${tt?`<b class="num" style="color:${ab?'#ff8a4c':'var(--good)'}">${ab?'A pagar '+brl(ab):'✓ pago '+brl(tt)}</b>`:''}</div>`+(its.length?its.map(o=>`<div class="agi ${o.st}"><span>${esc(o.c.desc)}${o.lbl?' <span class="note">'+o.lbl+'</span>':''}</span><b class="num">${o.val?brl(o.val):'a definir'}</b><span class="st ${o.st}">${stTxt[o.st]}</span></div>`).join(''):'<p class="note" style="margin:4px 0 0">Nenhuma conta vence neste dia.</p>')}
 document.addEventListener('click',e=>{const c=e.target.closest('#agenda .cell[data-k]');if(!c)return;agSel=c.dataset.k;document.querySelectorAll('#agenda .cell.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');agDay()});
+function mesCols(ms){const ks=Object.keys(ms).sort();if(!ks.length)return '';
+  const all=[];for(let k=ks[0],n=0;k<=ks[ks.length-1]&&n<60;k=addM(k,1),n++)all.push(k);
+  const l=all.slice(-12),mx=Math.max(...l.map(k=>ms[k]||0))||1,ab=v=>v>=1000?(Math.round(v/100)/10).toLocaleString('pt-BR')+' mil':Math.round(v).toLocaleString('pt-BR');
+  return `<div class="mcols"><div class="note" style="margin-bottom:8px">Pago por mês e variação em relação ao mês anterior</div><div class="mcg">${l.map((k,i)=>{const v=ms[k]||0,pk=all[all.indexOf(k)-1],pv=pk?ms[pk]||0:null;
+    let d='';if(pv!=null){if(pv>0){const q=Math.round((v-pv)/pv*100);d=`<span class="mv ${q>0?'up':q<0?'down':''}">${q>0?'▲ +':q<0?'▼ ':''}${q}%</span>`}else if(v>0)d='<span class="mv up">novo</span>'}else d='<span class="mv"> </span>';
+    const [y,mo]=k.split('-');return `<div class="mc" title="${mesNome(k)}: ${brl(v)}">${d}<b class="num">${ab(v)}</b><div class="mbar"><i style="height:${Math.max(v?3:0,v/mx*100)}%"></i></div><small>${new Date(+y,+mo-1,1).toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}${mo==='01'||i===0?'/'+y.slice(2):''}</small></div>`}).join('')}</div></div>`}
 function renderTotObra(){
-  const gs=gruposG(),rows={};gs.forEach(g=>rows[g.id]={g,t:0,n:0,cats:{},ini:''});
+  const gs=gruposG(),rows={};gs.forEach(g=>rows[g.id]={g,t:0,n:0,cats:{},ini:'',ms:{}});
   S.pagos.forEach(p=>{const c=S.contas.find(x=>x.id===p.conta),v=Number(p.val||(c&&c.val)||0);if(!v)return;
     const k=c&&rows[c.obra||'']?c.obra||'':'',r=rows[k],cat=c?c.cat||'Sem categoria':'Conta excluída';
-    r.t+=v;r.n++;r.cats[cat]=(r.cats[cat]||0)+v;if(p.mes&&(!r.ini||p.mes<r.ini))r.ini=p.mes});
+    r.t+=v;r.n++;r.cats[cat]=(r.cats[cat]||0)+v;if(p.mes)r.ms[p.mes]=(r.ms[p.mes]||0)+v;if(p.mes&&(!r.ini||p.mes<r.ini))r.ini=p.mes});
   const l=Object.values(rows).filter(r=>r.n).sort((a,b)=>b.t-a.t),tot=l.reduce((a,r)=>a+r.t,0);
-  $('pTot').innerHTML=l.length?`<div class="hist">${l.map(r=>`<details class="hm tob" data-to="${esc(r.g.id)}"${totOpen.has(r.g.id)?' open':''} style="--oc:${r.g.cor}"><summary><span class="hmn"><i class="tdot"></i>${esc(r.g.nome)}</span><span class="hmv num">${brl(r.t)}</span><span class="hms">${r.n} ${r.n===1?'pagamento':'pagamentos'}${r.ini?' · desde '+mesNome(r.ini).toLowerCase():''}</span><span class="hmo">${Math.round(r.t/tot*100)}% do total</span></summary><ul class="gleg" style="padding:10px 14px 12px">${Object.entries(r.cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<li style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(c)}</span><b class="num r">${brl(v)}</b></li>`).join('')}</ul></details>`).join('')}</div><div class="atot" style="border-radius:14px;margin-top:10px"><span>Total pago em todas as obras</span><b class="num">${brl(tot)}</b></div>`
-    :'<p class="empty">Nenhum pagamento marcado como pago ainda. Ao marcar uma conta como paga, o valor entra aqui.</p>'}
+  $('pTot').innerHTML=l.length?`<div class="hist">${l.map(r=>`<details class="hm tob" data-to="${esc(r.g.id)}"${totOpen.has(r.g.id)?' open':''} style="--oc:${r.g.cor}"><summary><span class="hmn"><i class="tdot"></i>${esc(r.g.nome)}</span><span class="hmv num">${brl(r.t)}</span><span class="hms">${r.n} ${r.n===1?'pagamento':'pagamentos'}${r.ini?' · desde '+mesNome(r.ini).toLowerCase():''}</span><span class="hmo">${Math.round(r.t/tot*100)}% do total</span></summary>${r.g.id==='func'?mesCols(r.ms):''}<ul class="gleg" style="padding:10px 14px 12px">${Object.entries(r.cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<li style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(c)}</span><b class="num r">${brl(v)}</b></li>`).join('')}</ul></details>`).join('')}</div><div class="atot" style="border-radius:14px;margin-top:10px"><span>Total pago em todas as obras</span><b class="num">${brl(tot)}</b></div>`
+    :'<p class="empty">Nenhum pagamento marcado como pago ainda. Ao marcar uma conta como paga, o valor entra aqui.</p>';
+  document.querySelectorAll('#pTot .mcg').forEach(g=>g.scrollLeft=g.scrollWidth)}
 let totOpen=new Set();
 function dayTot(its){const t=its.reduce((a,o)=>a+(o.val||0),0);if(!t)return '';const ab=its.filter(o=>o.st!=='pago').reduce((a,o)=>a+(o.val||0),0),v=ab||t,c=v>=1000?(Math.round(v/100)/10).toLocaleString('pt-BR')+' mil':Math.round(v).toLocaleString('pt-BR');
   return `<span class="dt ${ab?'':'ok'}" title="${ab?'A pagar no dia: '+brl(ab)+(ab<t?' (total do dia '+brl(t)+')':''):'Tudo pago: '+brl(t)}"><span class="dtf">${ab?'':'✓ '}${brl(v)}</span><span class="dts">${ab?'':'✓'}${c}</span></span>`}
@@ -1203,7 +1222,7 @@ $('cForm').onsubmit=e=>{e.preventDefault();const rec=$('cRec').value;
   if(cloud)api({action:i>=0?'upd':'add',table:'contas',row:contaTo(c)});
   const jaPago=i<0&&rec==='unica'&&$('cPago').checked;if(jaPago){const p={id:uid(),conta:c.id,mes:mk(c.data),em:c.data,val:c.val||0};S.pagos.push(p);save();if(cloud)api({action:'add',table:'pagos',row:pagoTo(p)})}
   $('cMsg').textContent=(i>=0?'Conta atualizada: ':jaPago?'Gasto registrado como pago: ':'Conta cadastrada: ')+c.desc+'.';pM=c.rec==='unica'?mk(c.data):c.ini;cReset();render()};
-let cOpen=new Set();$('pTot').addEventListener('toggle',e=>{const d=e.target.closest('details[data-to]');if(d){if(d.open)totOpen.add(d.dataset.to);else totOpen.delete(d.dataset.to)}},true);$('cList').addEventListener('toggle',e=>{const d=e.target.closest('details[data-cm]');if(d){if(d.open)cOpen.add(d.dataset.cm);else cOpen.delete(d.dataset.cm)}},true);
+let cOpen=new Set();$('pTot').addEventListener('toggle',e=>{const d=e.target.closest('details[data-to]');if(d){if(d.open){totOpen.add(d.dataset.to);d.querySelectorAll('.mcg').forEach(g=>g.scrollLeft=g.scrollWidth)}else totOpen.delete(d.dataset.to)}},true);$('cList').addEventListener('toggle',e=>{const d=e.target.closest('details[data-cm]');if(d){if(d.open)cOpen.add(d.dataset.cm);else cOpen.delete(d.dataset.cm)}},true);
 $('cList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ced){const c=S.contas.find(x=>x.id===b.dataset.ced);if(!c)return;cEdit=c.id;fillCSel(c);$('cObra').value=c.obra||'';$('cDesc').value=c.desc;$('cCat').value=c.cat;$('cForn').value=c.forn;$('cVal').value=c.val==null?'':c.val;$('cRec').value=c.rec;$('cDia').value=c.dia;$('cUlt').checked=c.ult;$('cIni').value=c.ini||ymd(today).slice(0,7);$('cParc').value=c.parc||12;$('cData').value=c.data||ymd(today);$('cFormT').textContent='Editar conta';fold('cForm',true);$('cSave').textContent='Salvar alterações';$('cCancel').hidden=false;cFormMode();$('cForm').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.cdel){if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmar';return}const id=b.dataset.cdel;S.contas=S.contas.filter(x=>x.id!==id);save();if(cloud)api({action:'del',table:'contas',id});render()}};
