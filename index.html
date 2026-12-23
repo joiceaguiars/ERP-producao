@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Central ERP">
 <title>Central de Obras ERP</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="claude:search" content="Painel de controle de obras de saneamento com saudação, ilustração de obra e cartões em branco, laranja e preto. A equipe lança os metros executados por dia, acompanha a meta diária e mensal, vê o ranking com medalhas, registra o RDO lança os abastecimentos por obra com o valor total no painel e controla as contas a pagar numa agenda mensal. Lembra uma central de organização pessoal aplicada a controle de produção de obra.">
@@ -1323,6 +1329,7 @@ $('xBtn').onclick=exportXL;$('xTudo').onchange=()=>{$('xMes').disabled=$('xTudo'
 $('xMes').value=ymd(today).slice(0,7);
 render();route();
 }
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
