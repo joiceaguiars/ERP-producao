@@ -484,6 +484,14 @@ textarea.bk{width:100%;min-height:90px;font-size:13px}
 <section class="view" id="v-equipes" hidden>
 <h2 style="font-size:32px;margin:0 0 4px">Configurações</h2>
 <p class="note" style="margin:0 0 16px">Obras, equipes, metas, categorias de gastos e calendário de trabalho.</p>
+<div class="card" id="avCard" style="margin:0 0 18px">
+  <div class="chead"><h3>Aviso de pagamentos na agenda dos sócios</h3><span class="pill" id="avPill"></span></div>
+  <p class="note" style="margin:0 0 10px">Nos dias com conta vencendo, a planilha cria às 8h um evento no Google Agenda com as contas e o total do dia e convida os e-mails abaixo. Eles recebem a notificação da agenda no celular. Você não é notificada.</p>
+  <label>E-mails do Google dos sócios (um por linha)<textarea id="avEm" rows="3" placeholder="socio1@gmail.com&#10;socio2@gmail.com"></textarea></label>
+  <label class="chk" style="margin-top:8px"><input type="checkbox" id="avOn">Aviso ligado</label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" type="button" id="avSave">Salvar e-mails</button><button class="btn" type="button" id="avTest">Enviar um teste agora</button></div>
+  <p id="avMsg" role="status" class="note" style="margin:8px 0 0;font-weight:600"></p>
+</div>
 <div class="card" id="bdCard" style="margin:0 0 18px">
   <div class="chead"><h3>Número no ícone do aplicativo</h3><span class="pill" id="bdPill"></span></div>
   <p class="note" style="margin:0 0 10px">Mostra no ícone da Central quantas contas <b>vencem hoje</b> e ainda não foram pagas. Funciona com o aplicativo instalado na tela de início e é atualizado sempre que ele é aberto.</p>
@@ -841,7 +849,7 @@ const obName=id=>{if(id==='func')return 'Funcionários';const o=S.obras.find(x=>
 /* ===== Conexão com a planilha do Google (Apps Script). Deixe vazio para guardar só neste navegador. ===== */
 const API_URL='https://script.google.com/macros/s/AKfycbwiyLF3XYs8emsZIYPCB8mRq27kZNcmLUtgdjbgEGxsDhWGrkgmmYVqqLqz83qQhbkKXg/exec';
 const cloud=!!API_URL;
-const cfgOf=()=>JSON.stringify({obras:S.obras,sab:!!S.sab,fer:S.fer||{},cats:S.cats,catsF:S.catsF});
+const cfgOf=()=>JSON.stringify({obras:S.obras,sab:!!S.sab,fer:S.fer||{},cats:S.cats,catsF:S.catsF,aviso:S.aviso});
 let lastCfg=null,cfgTimer=null,pending=0,lastSync=null,syncErr='';
 let LOCAL0=JSON.parse(JSON.stringify(S));
 if(cloud){try{const bk=localStorage.getItem(KEY+'-local');if(bk)LOCAL0=JSON.parse(bk);else if(!localStorage.getItem(KEY+'-cloud'))localStorage.setItem(KEY+'-local',JSON.stringify(S))}catch(e){}}
@@ -855,7 +863,7 @@ const abFrom=x=>({id:String(x.id),data:dstr(x.data),obra:String(x.obra_id),eq:x.
 function rdoTo(x){const o=obraOf(x.eq);return{id:x.id,data:x.data,equipe_id:x.eq,equipe:eqName(x.eq),obra:o?o.nome:'',tipo_id:x.tipo||'',tipo_rede:x.tipo?tipoName(x.eq,x.tipo):'',rocha:x.rocha?'Sim':'Não',metros:x.m,descricao:x.txt,rede:x.rede==='agua'?'Água':x.rede==='esgoto'?'Esgoto':''}}
 const abTo=a=>({id:a.id,data:a.data,obra_id:a.obra,obra:obName(a.obra),equipe_id:a.eq||'',equipe:a.eq?eqName(a.eq):'',veiculo:a.vei,combustivel:a.comb,litros:a.lit,valor:a.val,km_horimetro:a.km==null?'':a.km,posto:a.posto,observacao:a.obs});
 function pull(){if(!cloud||pending)return;fetch(API_URL+'?t='+Date.now()).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.erro||'erro');if(pending)return;
-  if(j.config&&j.config.obras){S.obras=j.config.obras;S.sab=!!j.config.sab;S.fer=j.config.fer||{};if(Array.isArray(j.config.cats)&&j.config.cats.length)S.cats=j.config.cats;if(Array.isArray(j.config.catsF)&&j.config.catsF.length)S.catsF=j.config.catsF}
+  if(j.config&&j.config.obras){S.obras=j.config.obras;S.sab=!!j.config.sab;S.fer=j.config.fer||{};if(Array.isArray(j.config.cats)&&j.config.cats.length)S.cats=j.config.cats;if(Array.isArray(j.config.catsF)&&j.config.catsF.length)S.catsF=j.config.catsF;if(j.config.aviso)S.aviso=j.config.aviso}
   S.rdo=(j.rdo||[]).map(rdoFrom);S.abast=(j.abast||[]).map(abFrom);if(Array.isArray(j.contas)){S.contas=j.contas.map(contaFrom);S.pagos=(j.pagos||[]).map(pagoFrom);oldScript=(j.versao||0)<3}else oldScript=true;oldRdo=(j.versao||0)<4;S.prod={};S.sample=false;
   const first=lastCfg===null;lastCfg=cfgOf();if(first&&!j.config)api({action:'config',config:JSON.parse(lastCfg)});
   syncErr='';lastSync=new Date();try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-cloud','1')}catch(e){}if(first)offerMigration(j);render()}).catch(e=>{syncErr=String(e.message||e);syncMsg()})}
@@ -1130,7 +1138,7 @@ $('bkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=
 let catOpen=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('catd'))catOpen=e.target.open},true);
 const DEF_CATS=['Folha','Serviços','Impostos/Encargos','Veículos','Cartão','Benefícios','Fornecedores','Outros'];
 S.cats=Array.isArray(S.cats)&&S.cats.length?S.cats:DEF_CATS.slice();
-const DEF_CATSF=['Salário','Vale','VR','VA','Benefícios','Outros'];S.catsF=Array.isArray(S.catsF)&&S.catsF.length?S.catsF:DEF_CATSF.slice();
+const DEF_CATSF=['Salário','Vale','VR','VA','Benefícios','Outros'];S.catsF=Array.isArray(S.catsF)&&S.catsF.length?S.catsF:DEF_CATSF.slice();S.aviso=S.aviso&&Array.isArray(S.aviso.emails)?S.aviso:{emails:[],ativo:true};
 const OB_COLORS=['#ff4b00','#ffb000','#c98a5e','#ffb37a','#a3a3a3','#ff7a3d'];
 const gruposG=()=>[{id:'',nome:'Geral / administrativo',cor:'#e8e8e8'},{id:'func',nome:'Funcionários',cor:'#7cc4ff'},...S.obras.map((o,i)=>({id:o.id,nome:o.nome,cor:OB_COLORS[i%OB_COLORS.length]}))];
 const obraTag=id=>{const g=gruposG().find(x=>x.id===(id||''));return g?`<span class="otag" style="--oc:${g.cor}">${esc(g.id===''?'Geral':g.nome)}</span>`:''};
@@ -1277,7 +1285,7 @@ function route(){const v=views[location.hash.slice(1)]?location.hash.slice(1):'p
   document.querySelectorAll('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)||a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
   document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(v==='painel')document.querySelectorAll('#ocards svg').forEach(drawObra)}
-function render(){fillSelects();rdoBox();fillAb();renderPainel();renderPgPanel();renderGrid();renderRdo();renderAb();renderPg();renderTotObra();renderEq();setBadge()}
+function render(){fillSelects();rdoBox();fillAb();renderPainel();renderPgPanel();renderGrid();renderRdo();renderAb();renderPg();renderTotObra();renderEq();renderAviso();setBadge()}
 addEventListener('hashchange',route);
 if(cloud){S.rdo=S.rdo.filter(x=>x.c&&!x.ex);S.abast=S.abast.filter(a=>!a.ex);S.prod={};S.sample=false;syncMsg();pull();setInterval(pull,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
 /* ---------- Baixar planilha (Excel) ---------- */
@@ -1331,6 +1339,19 @@ async function exportXL(){
   const buf=await wb.xlsx.writeBuffer(),url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   const a=document.createElement('a');a.href=url;a.download='Central de Obras ERP - '+(tudo?'todos os meses':mesNome(m).toLowerCase())+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   msg.style.color='var(--good)';msg.textContent='Planilha baixada ('+(tudo?'todos os meses':mesNome(m))+').';btn.disabled=false}
+/* ---------- aviso na agenda ---------- */
+function renderAviso(){if(document.activeElement!==$('avEm'))$('avEm').value=(S.aviso.emails||[]).join('\n');$('avOn').checked=S.aviso.ativo!==false;
+  const n=(S.aviso.emails||[]).length;$('avPill').textContent=!n?'sem e-mails':S.aviso.ativo===false?'desligado':n+(n===1?' pessoa':' pessoas')}
+const avEmails=()=>$('avEm').value.split(/[\s,;]+/).map(x=>x.trim()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+$('avSave').onclick=()=>{const l=avEmails();S.aviso={emails:l,ativo:$('avOn').checked};save();renderAviso();$('avMsg').style.color='var(--good)';$('avMsg').textContent=l.length?'✓ Salvo: '+l.join(', ')+'.':'Nenhum e-mail válido.';if(!cloud){$('avMsg').style.color='var(--bad)';$('avMsg').textContent+=' Atenção: o site não está conectado à planilha, então o aviso não funciona.'}};
+$('avOn').onchange=()=>{S.aviso={emails:S.aviso.emails||[],ativo:$('avOn').checked};save();renderAviso()};
+$('avTest').onclick=async()=>{const l=avEmails(),m=$('avMsg');if(!cloud){m.style.color='var(--bad)';m.textContent='O site não está conectado à planilha.';return}if(!l.length){m.style.color='var(--bad)';m.textContent='Digite pelo menos um e-mail.';return}
+  m.style.color='';m.textContent='Criando o evento de teste…';$('avTest').disabled=true;
+  try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'aviso',emails:l})}).then(r=>r.json());
+    if(r.ok&&r.criado){m.style.color='var(--good)';m.textContent=`✓ Evento de teste criado para hoje às ${r.horario}, com ${r.contas} ${r.contas===1?'conta':'contas'} do dia. Peça para os sócios conferirem a agenda.`}
+    else{m.style.color='var(--bad)';m.textContent=/desconhecida/.test(r.erro||'')?'A planilha ainda está com o código antigo. Atualize o Apps Script para a versão 6.':/permission|autoriza|Calendar/i.test(r.erro||'')?'Falta autorizar o Google Agenda: no Apps Script, execute a função instalarAviso uma vez.':'Não deu certo: '+(r.erro||'erro desconhecido')}}
+  catch(e){m.style.color='var(--bad)';m.textContent='Sem resposta da planilha. Confira a internet e tente de novo.'}
+  $('avTest').disabled=false};
 /* ---------- número no ícone do app ---------- */
 function badgeN(){const t=ymd(today);return ocorr(t.slice(0,7)).filter(o=>!o.pg&&o.venc===t).length}
 function setBadge(){const n=badgeN(),ok='setAppBadge' in navigator;try{if(ok){if(n)navigator.setAppBadge(n).catch(()=>{});else navigator.clearAppBadge().catch(()=>{})}}catch(e){}
