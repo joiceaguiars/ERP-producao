@@ -484,6 +484,12 @@ textarea.bk{width:100%;min-height:90px;font-size:13px}
 <section class="view" id="v-equipes" hidden>
 <h2 style="font-size:32px;margin:0 0 4px">Configurações</h2>
 <p class="note" style="margin:0 0 16px">Obras, equipes, metas, categorias de gastos e calendário de trabalho.</p>
+<div class="card" id="bdCard" style="margin:0 0 18px">
+  <div class="chead"><h3>Número no ícone do aplicativo</h3><span class="pill" id="bdPill"></span></div>
+  <p class="note" style="margin:0 0 10px">Mostra no ícone da Central quantas contas <b>vencem hoje</b> e ainda não foram pagas. Funciona com o aplicativo instalado na tela de início e é atualizado sempre que ele é aberto.</p>
+  <button class="btn pri" type="button" id="bdBtn">🔔 Ativar número no ícone</button>
+  <p id="bdMsg" role="status" class="note" style="margin:8px 0 0;font-weight:600"></p>
+</div>
 <div class="card" id="xCard" style="margin:0 0 18px">
   <div class="chead"><h3>Baixar planilha (Excel)</h3><span class="pill">produção, abastecimento e pagamentos</span></div>
   <p class="note" style="margin:0 0 10px">Gera um arquivo .xlsx com as abas Resumo, Produção, Abastecimento, Contas e Pagamentos feitos.</p>
@@ -1271,7 +1277,7 @@ function route(){const v=views[location.hash.slice(1)]?location.hash.slice(1):'p
   document.querySelectorAll('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)||a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
   document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(v==='painel')document.querySelectorAll('#ocards svg').forEach(drawObra)}
-function render(){fillSelects();rdoBox();fillAb();renderPainel();renderPgPanel();renderGrid();renderRdo();renderAb();renderPg();renderTotObra();renderEq()}
+function render(){fillSelects();rdoBox();fillAb();renderPainel();renderPgPanel();renderGrid();renderRdo();renderAb();renderPg();renderTotObra();renderEq();setBadge()}
 addEventListener('hashchange',route);
 if(cloud){S.rdo=S.rdo.filter(x=>x.c&&!x.ex);S.abast=S.abast.filter(a=>!a.ex);S.prod={};S.sample=false;syncMsg();pull();setInterval(pull,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
 /* ---------- Baixar planilha (Excel) ---------- */
@@ -1325,6 +1331,16 @@ async function exportXL(){
   const buf=await wb.xlsx.writeBuffer(),url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   const a=document.createElement('a');a.href=url;a.download='Central de Obras ERP - '+(tudo?'todos os meses':mesNome(m).toLowerCase())+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   msg.style.color='var(--good)';msg.textContent='Planilha baixada ('+(tudo?'todos os meses':mesNome(m))+').';btn.disabled=false}
+/* ---------- número no ícone do app ---------- */
+function badgeN(){const t=ymd(today);return ocorr(t.slice(0,7)).filter(o=>!o.pg&&o.venc===t).length}
+function setBadge(){const n=badgeN(),ok='setAppBadge' in navigator;try{if(ok){if(n)navigator.setAppBadge(n).catch(()=>{});else navigator.clearAppBadge().catch(()=>{})}}catch(e){}
+  const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,perm=window.Notification?Notification.permission:'na';
+  $('bdPill').textContent=n?n+(n===1?' conta vence hoje':' contas vencem hoje'):'nenhuma conta vence hoje';
+  if(!ok){$('bdBtn').hidden=true;$('bdMsg').textContent='Este navegador não mostra número no ícone. No iPhone precisa do iOS 16.4 ou mais novo e do app instalado pela tela de início.';return}
+  if(!inst){$('bdBtn').hidden=true;$('bdMsg').textContent='Abra pela Central instalada na tela de início para ativar.';return}
+  $('bdBtn').hidden=perm!=='default';$('bdMsg').style.color=perm==='denied'?'var(--bad)':'var(--good)';
+  $('bdMsg').textContent=perm==='granted'||perm==='na'?'✓ Ativado. O número aparece no ícone nos dias em que houver conta para pagar.':perm==='denied'?'A permissão foi recusada. Para ativar, libere as notificações da Central nos ajustes do celular.':''}
+$('bdBtn').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}setBadge()};
 $('xBtn').onclick=exportXL;$('xTudo').onchange=()=>{$('xMes').disabled=$('xTudo').checked};
 $('xMes').value=ymd(today).slice(0,7);
 render();route();
